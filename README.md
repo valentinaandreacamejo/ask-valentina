@@ -5,6 +5,7 @@
 A small chatbot that answers questions about Valentina's public professional profile.
 It runs as a single Vercel serverless function that calls the Claude API
 (`claude-haiku-5-5`) and streams the answer back to the browser with Server-Sent Events.
+A free **demo mode** serves scripted answers built from the same profile, with no API calls.
 
 The bot only knows what is in [`data/profile.json`](data/profile.json). It says so when it
 doesn't know, and it never discusses topics outside her professional profile.
@@ -18,15 +19,57 @@ browser ──POST /api/chat──▶ CORS ▶ rate limit ▶ validation ▶ Cla
 
 | Path | Purpose |
 | --- | --- |
-| `api/chat.ts` | The only endpoint. Wiring only: builds the handler from `lib/`. |
+| `api/chat.ts` | The only endpoint. Wiring only: picks the mode and builds the handler from `lib/`. |
 | `lib/chat-handler.ts` | Request pipeline, Claude call, SSE relay, error mapping. |
 | `lib/validate.ts` | Body parsing and validation. |
 | `lib/rate-limit.ts` | `RateLimiter` interface + in-memory sliding-window implementation. |
 | `lib/cors.ts` | Exact origin allowlist and preflight. |
 | `lib/sse.ts` | SSE event format (the contract with the frontend). |
 | `lib/system-prompt.ts` | System prompt, built around the profile. |
+| `lib/chat-mode.ts` | Chooses demo or live mode. |
+| `lib/demo/` | Demo client and scripted answers. |
 | `lib/config.ts` | Model, limits and allowed origins. |
 | `data/profile.json` | The only source of facts. |
+
+## Modes: demo and live
+
+| Mode | Answers come from | Cost |
+| --- | --- | --- |
+| `live` | The Claude API (`claude-haiku-5-5`), guided by the system prompt | Paid, per token |
+| `demo` | Scripted answers built from `data/profile.json` by keyword matching | Free, no API calls |
+
+The mode is chosen once, when the function starts, from `CHAT_MODE` and `ANTHROPIC_API_KEY`:
+
+| `CHAT_MODE` | `ANTHROPIC_API_KEY` | Mode |
+| --- | --- | --- |
+| `demo` | any | demo |
+| `live` | set | live |
+| `live` | missing | live: requests fail with `500 server_misconfigured`, on purpose, so the misconfiguration is visible |
+| unset | set | live |
+| unset | missing | demo |
+| anything else | any | demo, with a warning in the logs (when in doubt, don't spend) |
+
+The value is case-insensitive and trimmed. **Set `CHAT_MODE=demo` explicitly in production
+until the live bot is wanted**: otherwise adding a key later switches to live on its own.
+
+Every response carries an `X-Chat-Mode: demo | live` header (also listed in
+`Access-Control-Expose-Headers`, so the frontend can read it) so the UI can show a "demo" label.
+
+### How the demo works
+
+- `lib/demo/demo-client.ts` implements the same `ChatClient` interface as the Anthropic SDK
+  client and emits the same stream events in the same order (`message_start`, text deltas,
+  `message_delta`, `message_stop`). The handler runs exactly the same code in both modes:
+  validation, rate limit, SSE relay, logging and cancellation are all exercised by the demo.
+- `lib/demo/demo-answers.ts` matches keywords in the last question (Italian, English and
+  Spanish, accents ignored) against five topics: stack, experience, projects, education,
+  contacts. Questions about topics outside her professional profile are checked first and get
+  a polite refusal; anything else gets a short list of what it can answer.
+- The reply language is guessed from common words in the question (English when unsure).
+- Every fact comes from `profile.json`; when a section is empty the demo says so, like the
+  live bot, and never fills the gap.
+- The answer is streamed in chunks of 1–3 words: about 300 ms before the first chunk,
+  then about 35 ms between chunks. Token counts in the logs are 0.
 
 ## API
 
@@ -98,12 +141,15 @@ Errors before the stream starts are JSON, `{"error":{"code":"…","message":"…
 - **CORS is not security.** It only restrains browsers. The allowlist is exact; requests
   without an allowed `Origin` are rejected, which filters lazy bots. Real protection =
   rate limit + spend cap.
-- **Privacy in logs.** Logs contain status, timing and token counts only: never the API
-  key, headers or what visitors wrote.
+- **Privacy in logs.** Logs contain mode, status, timing and token counts only: never the
+  API key, headers, environment values or what visitors wrote.
+- **The handler depends on an interface, not on the SDK.** `ChatClient` only describes
+  `messages.stream()`, the one method the handler uses. The real SDK client satisfies it
+  as is, and so do the demo client and the test fakes (interface segregation).
 
 ## Local development
 
-Requirements: Node 24, an Anthropic API key.
+Requirements: Node 24. An Anthropic API key only for live mode.
 
 ```bash
 npm install
@@ -113,9 +159,10 @@ npm run dev         # vercel dev, http://localhost:3000
 ```
 
 The first `npm run dev` asks you to log in to Vercel and link the folder to a project.
-`vercel dev` loads the project's **Development** environment variables, so add
-`ANTHROPIC_API_KEY` there (dashboard, or `npx vercel env add ANTHROPIC_API_KEY development`).
-See `.env.example` for the variables.
+`vercel dev` loads the project's **Development** environment variables. With no variables
+at all the function starts in demo mode. For live mode, add `ANTHROPIC_API_KEY` (and
+`CHAT_MODE=live`) there: dashboard, or `npx vercel env add ANTHROPIC_API_KEY development`.
+See `.env.example` for the variables. `curl -i` shows the `X-Chat-Mode` header.
 
 ```bash
 curl -N http://localhost:3000/api/chat \
@@ -128,7 +175,8 @@ curl -N http://localhost:3000/api/chat \
 
 | Variable | Required | Default |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | yes | — |
+| `CHAT_MODE` | no | `live` if `ANTHROPIC_API_KEY` is set, `demo` otherwise |
+| `ANTHROPIC_API_KEY` | live mode only | — |
 | `ALLOWED_ORIGINS` | no | `https://valentinacamejo.com,https://www.valentinacamejo.com,http://localhost:4200` |
 
 Limits and the model live in `lib/config.ts`.

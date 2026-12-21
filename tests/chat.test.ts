@@ -3,6 +3,8 @@ import type { MessageStreamEvent } from '@anthropic-ai/sdk/resources/messages';
 import { describe, expect, it, vi } from 'vitest';
 import { createChatHandler, type ChatClient, type ChatHandlerDeps } from '../lib/chat-handler.js';
 import { MODEL } from '../lib/config.js';
+import { createDemoClient } from '../lib/demo/demo-client.js';
+import type { Profile } from '../lib/profile.js';
 import { InMemoryRateLimiter } from '../lib/rate-limit.js';
 
 /* ---------- Simulated Claude API: no network, no real key ---------- */
@@ -28,7 +30,7 @@ const messageDelta = (stop_reason: string): MessageStreamEvent =>
 /** A fake `client.messages.stream()`: yields the given events, or throws at the given point. */
 function fakeClient(events: MessageStreamEvent[], options: { throwAt?: number; error?: unknown } = {}) {
   const abort = vi.fn();
-  const stream = vi.fn((_params: unknown, _options: unknown) => ({
+  const stream = vi.fn((_params: unknown, _options?: { signal?: AbortSignal }) => ({
     abort,
     async *[Symbol.asyncIterator]() {
       for (const [index, event] of events.entries()) {
@@ -38,7 +40,8 @@ function fakeClient(events: MessageStreamEvent[], options: { throwAt?: number; e
       if (options.throwAt === events.length) throw options.error;
     },
   }));
-  return { client: { messages: { stream } } as unknown as ChatClient, stream, abort };
+  const client: ChatClient = { messages: { stream } };
+  return { client, stream, abort };
 }
 
 const happyEvents = () => [
@@ -53,6 +56,7 @@ function setup(overrides: Partial<ChatHandlerDeps> = {}, events = happyEvents())
   const fake = fakeClient(events);
   const log = vi.fn();
   const handler = createChatHandler({
+    mode: 'live',
     rateLimiter: new InMemoryRateLimiter({ limit: 10, windowMs: 3_600_000 }),
     allowedOrigins: [ALLOWED, 'http://localhost:4200'],
     systemPrompt: SYSTEM_PROMPT,
@@ -297,5 +301,85 @@ describe('upstream errors', () => {
       { event: 'error', data: { code: 'upstream_error', message: expect.any(String) } },
     ]);
     expect(log).toHaveBeenCalledWith(expect.objectContaining({ stream: 'stream_error' }));
+  });
+});
+
+describe('X-Chat-Mode header', () => {
+  it('is set to "live" on every response in live mode, errors and preflights included', async () => {
+    const { handler } = setup({ rateLimiter: new InMemoryRateLimiter({ limit: 1, windowMs: 3_600_000 }) });
+    const responses = [
+      await handler(chatRequest(undefined, { method: 'OPTIONS' })),
+      await handler(chatRequest()),
+      await handler(chatRequest()), // 429
+      await handler(chatRequest(undefined, { origin: 'https://evil.example' })), // 403
+    ];
+    expect(responses.map((response) => response.status)).toEqual([204, 200, 429, 403]);
+    for (const response of responses) expect(response.headers.get('x-chat-mode')).toBe('live');
+  });
+
+  it('is exposed to cross-origin JavaScript', async () => {
+    const { handler } = setup();
+    const response = await handler(chatRequest());
+    expect(response.headers.get('access-control-expose-headers')).toBe('Retry-After, X-Chat-Mode');
+  });
+
+  it('is written to every log line', async () => {
+    const { handler, log } = setup({ mode: 'demo' });
+    await (await handler(chatRequest())).text();
+    expect(log).toHaveBeenCalledWith(expect.objectContaining({ mode: 'demo', status: 200 }));
+  });
+});
+
+describe('demo mode, end to end through the handler', () => {
+  const profile: Profile = {
+    meta: { lastUpdated: '' },
+    basics: { name: 'Valentina', role: '', summary: '', location: '' },
+    stack: { frontend: ['Angular', 'TypeScript'], backend: [], tools: [], ai: [] },
+    experience: [],
+    projects: [],
+    education: [],
+    languages: [],
+    contacts: { email: '', website: '', linkedin: '', github: '' },
+  };
+
+  function demoSetup() {
+    const client = createDemoClient({ profile, firstTokenDelayMs: 0, chunkDelayMs: 0 });
+    return setup({ mode: 'demo', getClient: () => client });
+  }
+
+  it('streams the scripted answer in several deltas, then done, with X-Chat-Mode: demo', async () => {
+    const { handler } = demoSetup();
+    const response = await handler(chatRequest({ messages: [{ role: 'user', content: 'What is her tech stack?' }] }));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('x-chat-mode')).toBe('demo');
+    expect(response.headers.get('content-type')).toBe('text/event-stream; charset=utf-8');
+
+    const events = await readSse(response);
+    const deltas = events.filter((event) => event.event === 'delta');
+    expect(deltas.length).toBeGreaterThan(1);
+    expect(deltas.map((event) => event.data.text).join('')).toBe("Valentina's stack: front end: Angular, TypeScript.");
+    expect(events.at(-1)).toEqual({ event: 'done', data: {} });
+  });
+
+  it('refuses salary questions as a normal answer, not as an error', async () => {
+    const { handler } = demoSetup();
+    const events = await readSse(await handler(chatRequest({ messages: [{ role: 'user', content: 'Quanto guadagna?' }] })));
+    const text = events.filter((event) => event.event === 'delta').map((event) => event.data.text).join('');
+    expect(text).toMatch(/^Non è un argomento di cui posso parlare qui\./);
+    expect(events.at(-1)?.event).toBe('done');
+  });
+
+  it('still applies the rate limit', async () => {
+    const client = createDemoClient({ profile, firstTokenDelayMs: 0, chunkDelayMs: 0 });
+    const { handler } = setup({
+      mode: 'demo',
+      getClient: () => client,
+      rateLimiter: new InMemoryRateLimiter({ limit: 1, windowMs: 3_600_000 }),
+    });
+    await (await handler(chatRequest())).text();
+    const blocked = await handler(chatRequest());
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get('x-chat-mode')).toBe('demo');
   });
 });

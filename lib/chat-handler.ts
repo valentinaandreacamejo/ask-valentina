@@ -1,4 +1,4 @@
-import Anthropic, {
+import {
   APIConnectionError,
   APIError,
   APIUserAbortError,
@@ -6,15 +6,29 @@ import Anthropic, {
   PermissionDeniedError,
   RateLimitError,
 } from '@anthropic-ai/sdk';
-import type { MessageStreamEvent, StopReason } from '@anthropic-ai/sdk/resources/messages';
+import type { RawMessageStreamEvent as MessageStreamEvent, MessageStreamParams, StopReason } from '@anthropic-ai/sdk/resources';
+import type { ChatMode } from './chat-mode.js';
 import { MAX_OUTPUT_TOKENS, MODEL } from './config.js';
 import { corsHeaders, isAllowedOrigin, preflightHeaders } from './cors.js';
 import { getClientIp, type RateLimiter } from './rate-limit.js';
 import { encodeSse, SSE_HEADERS } from './sse.js';
 import { parseChatBody, type ChatMessage } from './validate.js';
 
-/** The slice of the SDK the handler uses: easy to replace with a fake in tests. */
-export type ChatClient = Pick<Anthropic, 'messages'>;
+/** What the handler reads from a stream: SDK stream events, and a way to stop it. */
+export interface ChatStream extends AsyncIterable<MessageStreamEvent> {
+  abort(): void;
+}
+
+/**
+ * The only part of a client the handler depends on: `messages.stream()`.
+ * The real Anthropic client satisfies it as is; so do the demo client and
+ * the fakes used in tests.
+ */
+export interface ChatClient {
+  messages: {
+    stream(params: MessageStreamParams, options?: { signal?: AbortSignal }): ChatStream;
+  };
+}
 
 /**
  * Structured log line. By design it never contains the API key, request
@@ -23,6 +37,8 @@ export type ChatClient = Pick<Anthropic, 'messages'>;
 export type LogFn = (entry: Record<string, unknown>) => void;
 
 export interface ChatHandlerDeps {
+  /** Sent on every response as X-Chat-Mode, and written to every log line. */
+  mode: ChatMode;
   rateLimiter: RateLimiter;
   allowedOrigins: readonly string[];
   systemPrompt: string;
@@ -57,9 +73,18 @@ const defaultLog: LogFn = (entry) => console.log(JSON.stringify({ route: '/api/c
 
 /** Builds the fetch handler. Dependencies are injected so tests never touch the network. */
 export function createChatHandler(deps: ChatHandlerDeps): (request: Request) => Promise<Response> {
-  const log = deps.log ?? defaultLog;
+  const baseLog = deps.log ?? defaultLog;
+  const log: LogFn = (entry) => baseLog({ mode: deps.mode, ...entry });
 
   return async function handleChat(request: Request): Promise<Response> {
+    const response = await route(request);
+    // On every response, errors and preflights included, so the frontend can
+    // always tell demo answers from real ones.
+    response.headers.set('X-Chat-Mode', deps.mode);
+    return response;
+  };
+
+  async function route(request: Request): Promise<Response> {
     const startedAt = Date.now();
     const origin = request.headers.get('origin');
 
@@ -105,7 +130,7 @@ export function createChatHandler(deps: ChatHandlerDeps): (request: Request) => 
 
     // 4. Call Claude and relay the answer as SSE.
     return streamAnswer({ client, messages: parsed.messages, deps, cors, request, log, startedAt });
-  };
+  }
 }
 
 interface StreamArgs {

@@ -13,7 +13,8 @@ export function isAllowedOrigin(origin: string | null, allowedOrigins: readonly 
 export function corsHeaders(origin: string): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Expose-Headers': 'Retry-After',
+    // Without this, cross-origin JavaScript cannot read these response headers.
+    'Access-Control-Expose-Headers': 'Retry-After, X-Chat-Mode',
     Vary: 'Origin',
   };
 }
