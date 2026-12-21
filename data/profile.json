@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "lastUpdated": ""
+  },
+  "basics": {
+    "name": "",
+    "role": "",
+    "summary": "",
+    "location": ""
+  },
+  "stack": {
+    "frontend": [],
+    "backend": [],
+    "tools": [],
+    "ai": []
+  },
+  "experience": [
+    {
+      "organization": "Software house, Parma",
+      "role": "",
+      "period": "",
+      "description": "",
+      "highlights": [],
+      "tags": []
+    }
+  ],
+  "projects": [
+    {
+      "title": "",
+      "description": "",
+      "role": "",
+      "tags": [],
+      "liveUrl": "",
+      "repoUrl": ""
+    }
+  ],
+  "education": [
+    {
+      "institution": "",
+      "degree": "",
+      "period": "",
+      "description": ""
+    }
+  ],
+  "languages": [
+    {
+      "language": "",
+      "level": ""
+    }
+  ],
+  "contacts": {
+    "email": "",
+    "website": "",
+    "linkedin": "",
+    "github": ""
+  }
+}

@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Secrets: only the example file is committed
+.env
+.env.*
+!.env.example
+
+# Vercel CLI (project link, local build output)
+.vercel/
+
+# Tooling
+coverage/
+*.log
+.DS_Store
