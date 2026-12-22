@@ -87,6 +87,9 @@ Every response carries an `X-Chat-Mode: demo | live` header (also listed in
 - Education is always listed in full. Experience and projects show at most three items, and the
   answer says so when some are left out.
 - The reply language is guessed from common words in the question (English when unsure).
+- Texts in `profile.json` can have an Italian, an English and a Spanish version, so a demo answer
+  is in one language. Live mode gets only the English one: the model answers in the visitor's
+  language anyway, and the other two would only add tokens to pay for.
 - Every fact comes from `profile.json`; when a section is empty the demo says so, like the
   live bot, and never fills the gap.
 - The answer is streamed in chunks of 1–3 words: about 300 ms before the first chunk,
@@ -204,9 +207,6 @@ Errors before the stream starts are JSON, `{"error":{"code":"…","message":"…
   every request, so the counter is always empty. To work on the 429 state in the frontend, mock
   the response.
 
-- **Demo answers mix languages.** The profile is written in English, so an Italian or Spanish
-  answer contains English descriptions. In live mode the model is asked to reply in the visitor's
-  language.
 - **Live mode has not been tried with the real API yet.** Tests simulate it.
 - **A blocked origin looks like a network error.** Its 403 has no CORS headers, so the browser
   hides it from the widget, which retries it.
@@ -289,23 +289,31 @@ widget, plus the Playwright tests on a desktop and a phone profile.
 This project was built with [Claude Code](https://claude.com/claude-code), and I would rather say
 exactly how than leave it to be guessed.
 
-**What Claude Code did.** It wrote the code: the API, the Angular widget (`ChatStreamService`,
-store, components, styles), the tests, the CI workflow and this README. I had planned to write
-`ChatStreamService` myself, against tests prepared for me; in the end I had Claude Code write it too.
+**Claude Code wrote the code**: the API, the Angular widget, the tests, the CI workflow and this
+README. I had planned to write `ChatStreamService` myself, against tests prepared for me; in the
+end I had Claude Code write it too.
 
-**What I did.** I decided what to build and the rules it had to follow:
+**I directed the project.** My part was:
 
-- the stack and the architecture's constraints: RxJS for the stream, `switchMap` for
-  cancellation, SignalStore for the state, a demo mode that costs nothing;
-- which facts about me the bot may use, and which topics are out of scope;
-- the behaviours that involve a trade-off: when to retry, what happens after a stop, how to
-  refuse a question;
-- the way of working: a plan to approve before large changes, small commits, no push or
-  deployment without my approval.
+- **Goal and requirements.** What the bot is for, the stack, and how the widget must behave: RxJS
+  for the stream, a new question that cancels the previous one, a stop button, three languages,
+  keyboard and screen reader support.
+- **Privacy.** Which facts about me the bot may use, checked against my CV and my site; no phone
+  number, no address, no client names; which topics are out of scope, and a neutral way to decline
+  them. Before the first push I asked for an audit of the whole git history.
+- **Security and costs.** A demo mode that costs nothing, 10 questions per hour for each visitor,
+  and live mode off until there is a shared counter or a spending cap that is enough on its own.
+- **Approving plans.** Claude Code proposed plans with their trade-offs and I approved or changed
+  them: when a failed request is retried, for example, or what happens to a stopped answer.
+  Nothing was pushed without my approval.
+- **Asking for real tests, and for fixes.** I asked for the API to be tried with real requests, not
+  only unit tests, and decided what to correct from the answers.
 
-**What checking was worth.** Trying things for real found problems that passing tests had not:
+**What that found**, with all the unit tests passing:
 
 - some questions were answered in the wrong language, and one that should have been declined was not;
+- a shortened list of my studies read as if it were complete;
+- Italian and Spanish answers contained English descriptions;
 - the in-memory rate limit never triggers under `vercel dev`;
 - a deployment would have published the source files as static files.
 
