@@ -150,6 +150,17 @@ Errors before the stream starts are JSON, `{"error":{"code":"…","message":"…
   `messages.stream()`, the one method the handler uses. The real SDK client satisfies it
   as is, and so do the demo client and the test fakes (interface segregation).
 
+## Known limitations
+
+- **The in-memory rate limit is not shared between instances.** Each instance counts on its own
+  and starts from zero when it is created, so a visitor can exceed the limit when requests reach
+  different instances. In demo mode this costs nothing in API calls. **Before turning on live
+  mode**, either add a shared counter (e.g. Redis, as a new `RateLimiter`) or accept the spend
+  limit in the Anthropic Console as the only real protection.
+- **The rate limit never triggers under `vercel dev`** (CLI 69.6.1): it starts a new process for
+  every request, so the counter is always empty. To work on the 429 state in the frontend, mock
+  the response.
+
 ## Local development
 
 Requirements: Node 24. An Anthropic API key only for live mode.
@@ -158,13 +169,16 @@ Requirements: Node 24. An Anthropic API key only for live mode.
 npm install
 npm test            # unit tests, the Claude API is simulated
 npm run typecheck
-npm run dev         # vercel dev, http://localhost:3000
+npm run start:local # vercel dev, http://localhost:3000
 ```
 
-The first `npm run dev` asks you to log in to Vercel and link the folder to a project.
+The script is not called `dev` on purpose: `vercel dev` runs the project's own `dev` script, so
+it refuses to start if that script is `vercel dev` itself (`DEV_RECURSIVE_INVOCATION`).
+
+Before the first start, run `npx vercel login` and `npx vercel link`.
 `vercel dev` loads the project's **Development** environment variables. With no variables
 at all the function starts in demo mode. For live mode, add `ANTHROPIC_API_KEY` (and
-`CHAT_MODE=live`) there: dashboard, or `npx vercel env add ANTHROPIC_API_KEY development`.
+`CHAT_MODE=live`) there: dashboard, or `npx vercel env add ANTHROPIC_API_KEY --environment development`.
 See `.env.example` for the variables. `curl -i` shows the `X-Chat-Mode` header.
 
 ```bash
@@ -184,7 +198,8 @@ curl -N http://localhost:3000/api/chat \
 | `RATE_LIMIT_PER_HOUR` | no | `10` (also used if the value is not a positive whole number) |
 
 To raise the rate limit locally only, add the variable to the project's Development environment:
-`npx vercel env add RATE_LIMIT_PER_HOUR development`, then restart `npm run dev`. Leave it unset
-in Production.
+`npx vercel env add RATE_LIMIT_PER_HOUR --environment development`, then restart
+`npm run start:local`. Leave it unset in Production. With the current CLI (69.6.1) the limit never
+triggers under `vercel dev` anyway: see [Known limitations](#known-limitations).
 
 Other limits and the model live in `lib/config.ts`.
