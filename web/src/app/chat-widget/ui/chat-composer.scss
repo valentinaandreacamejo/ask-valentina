@@ -4,6 +4,7 @@
 
 :host {
   display: block;
+  background: $paper;
 }
 
 .sr-only {
@@ -39,6 +40,14 @@
     &::placeholder {
       color: color-mix(in srgb, #{$ink} 65%, transparent);
       opacity: 1;
+    }
+
+    // A long placeholder must not make the empty field grow.
+    &:placeholder-shown {
+      field-sizing: fixed;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     &:focus-visible {
