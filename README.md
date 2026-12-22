@@ -134,8 +134,9 @@ data: {}
 
 `done` carries `{"truncated":true}` if the reply hit the length cap. If the answer fails
 midway, an `error` event replaces `done`: `{"code":"refusal"|"upstream_error","message":"…"}`;
-the client should then discard the partial text. Because this is a POST, the browser reads the stream with `fetch()`
-and a `ReadableStream` reader, not with `EventSource` (which only supports GET).
+the widget keeps the partial text and marks it as incomplete. Because this is a POST, the browser
+reads the stream with `fetch()` and a `ReadableStream` reader, not with `EventSource` (which only
+supports GET).
 
 Errors before the stream starts are JSON, `{"error":{"code":"…","message":"…"}}`:
 
@@ -219,6 +220,11 @@ Errors before the stream starts are JSON, `{"error":{"code":"…","message":"…
 - **Live mode has not been tried with the real API yet.** Tests simulate it.
 - **A blocked origin looks like a network error.** Its 403 has no CORS headers, so the browser
   hides it from the widget, which retries it.
+- **The widget has no timeout.** If the connection hangs without closing, it keeps waiting until the
+  visitor presses stop.
+- **Truncated answers are not flagged.** The service reads `truncated` from the `done` event, but the
+  store ignores it, so a live answer cut at the length cap would look complete. Demo answers are
+  never cut.
 - **The conversation is not saved**: reloading the page starts a new one.
 - **Browser tests run on Chromium only.**
 
