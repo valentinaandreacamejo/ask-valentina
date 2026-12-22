@@ -1,57 +1,137 @@
 {
   "meta": {
-    "lastUpdated": ""
+    "lastUpdated": "2026-12-22"
   },
   "basics": {
-    "name": "",
-    "role": "",
-    "summary": "",
-    "location": ""
+    "name": "Valentina Andrea Camejo",
+    "role": "Frontend Developer · Angular & AI-assisted development",
+    "summary": "Frontend developer with four years building production Angular front-ends, and a fashion training between Bologna and Condé Nast College Madrid. Composition, colour theory and trend analysis sharpened the eye she now brings to UI/UX.",
+    "location": "Parma, Italy"
   },
   "stack": {
-    "frontend": [],
-    "backend": [],
-    "tools": [],
-    "ai": []
+    "frontend": [
+      "Angular (signals, standalone)",
+      "TypeScript",
+      "HTML5",
+      "CSS3 / SCSS",
+      "Bootstrap",
+      "Chart.js",
+      "Ionic",
+      "Capacitor"
+    ],
+    "backend": ["Java", "Spring Boot", "JUnit", "SQL"],
+    "tools": ["AWS", "Git", "Sentry", "Docker (basic)", "Figma (basic)"],
+    "ai": ["Claude Code", "Claude in Chrome", "Gemini"]
   },
   "experience": [
     {
       "organization": "Software house, Parma",
-      "role": "",
-      "period": "",
-      "description": "",
+      "role": "Frontend Developer",
+      "period": "2023 — Present",
+      "description": "Web and mobile B2B management software with Angular and Ionic/Capacitor; ongoing development of an enterprise banking back-office (Java, JSP, Oracle).",
+      "highlights": ["Spring Boot back-end contributions", "Development with Claude Code"],
+      "tags": ["Angular", "Ionic", "Capacitor", "Java", "Spring Boot", "Oracle", "Claude Code"]
+    },
+    {
+      "organization": "Software house, Parma",
+      "role": "Junior Frontend Developer",
+      "period": "2022 — 2023",
+      "description": "From internship to full-time hire: HTML, CSS and Angular on production projects.",
       "highlights": [],
-      "tags": []
+      "tags": ["HTML", "CSS", "Angular"]
+    },
+    {
+      "organization": "e-Project srl",
+      "role": "Junior Full-Stack Developer",
+      "period": "2022",
+      "description": "Internship: internal web app built from scratch with ASP.NET MVC and SQL, with PayPal integration.",
+      "highlights": [],
+      "tags": ["ASP.NET MVC", "SQL", "PayPal"]
     }
   ],
   "projects": [
     {
-      "title": "",
-      "description": "",
+      "title": "OFFICE 99",
+      "description": "Self-initiated concept with an invented brand: a late-90s office aesthetic remixed into a high-fashion editorial experience.",
       "role": "",
-      "tags": [],
-      "liveUrl": "",
+      "tags": ["Angular", "Editorial", "Retro UI"],
+      "liveUrl": "https://office-99.vercel.app/",
+      "repoUrl": ""
+    },
+    {
+      "title": "THE FUNKY VINO",
+      "description": "Self-initiated concept with an invented brand: a bold, flavour-forward landing page for a neo-bistro and natural wine bar.",
+      "role": "",
+      "tags": ["Landing Page", "Hospitality", "Branding"],
+      "liveUrl": "https://the-funky-vino.vercel.app/",
+      "repoUrl": ""
+    },
+    {
+      "title": "DREAMY CHAOS FESTIVAL",
+      "description": "Self-initiated concept with an invented brand: an acid-pop, Y2K-flavoured interactive experience for a music festival.",
+      "role": "",
+      "tags": ["Interactive", "Y2K", "Motion"],
+      "liveUrl": "https://dreamy-chaos.vercel.app/",
+      "repoUrl": ""
+    },
+    {
+      "title": "DANG! STUDIO",
+      "description": "Self-initiated concept with an invented brand: an anti-corporate site for a Gen Z social media agency that refuses to be boring.",
+      "role": "",
+      "tags": ["Agency", "Gen Z", "Brutalism"],
+      "liveUrl": "https://dang-studio.vercel.app/",
+      "repoUrl": ""
+    },
+    {
+      "title": "NEXUS_OPERATIONS",
+      "description": "Self-initiated concept with an invented brand: an industrial ERP and KPI SaaS dashboard focused on dense, readable data.",
+      "role": "",
+      "tags": ["SaaS", "Dashboard", "KPI"],
+      "liveUrl": "https://nexus-operations-sooty.vercel.app",
       "repoUrl": ""
     }
   ],
   "education": [
     {
-      "institution": "",
-      "degree": "",
+      "institution": "Cisita Parma",
+      "degree": "IFTS — Software Engineering",
+      "period": "2021 — 2022",
+      "description": "Post-diploma specialisation in software development."
+    },
+    {
+      "institution": "Next Fashion School, Bologna",
+      "degree": "Fashion Design Certificate (first year completed)",
+      "period": "2020 — 2021",
+      "description": "First year of the Fashion Design Certificate."
+    },
+    {
+      "institution": "Condé Nast College Madrid",
+      "degree": "Vogue Fashion Certificate, Fashion Styling & Visual Communication",
+      "period": "2019 — 2020",
+      "description": "Vogue Fashion Certificate in Fashion Styling & Visual Communication."
+    },
+    {
+      "institution": "SEDA College Dublin",
+      "degree": "English Language",
+      "period": "2017 — 2018",
+      "description": "A year abroad in Dublin."
+    },
+    {
+      "institution": "Liceo Scientifico Pio XII",
+      "degree": "Scientific High School Diploma",
       "period": "",
-      "description": ""
+      "description": "Scientific high school studies."
     }
   ],
   "languages": [
-    {
-      "language": "",
-      "level": ""
-    }
+    { "language": "Italian", "level": "Native" },
+    { "language": "Spanish", "level": "Native" },
+    { "language": "English", "level": "Fluent" }
   ],
   "contacts": {
-    "email": "",
-    "website": "",
-    "linkedin": "",
-    "github": ""
+    "email": "valentina_camejo@outlook.com",
+    "website": "https://www.valentinacamejo.com",
+    "linkedin": "https://www.linkedin.com/in/valentina-andrea-camejo-4aa95a164/",
+    "github": "https://github.com/valentinaandreacamejo"
   }
 }

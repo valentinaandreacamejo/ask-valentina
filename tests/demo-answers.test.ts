@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import emptyProfile from '../data/profile.json' with { type: 'json' };
 import { buildDemoAnswer, detectLanguage, detectTopic } from '../lib/demo/demo-answers.js';
 import type { Profile } from '../lib/profile.js';
 
@@ -24,6 +23,20 @@ const filledProfile: Profile = {
   education: [{ institution: 'Cisita Parma', degree: 'IFTS Software Development', period: '', description: '' }],
   languages: [],
   contacts: { email: 'hello@example.com', website: '', linkedin: 'linkedin.com/in/example', github: '' },
+};
+
+/** Nothing provided except the generic label of the current position. */
+const emptyProfile: Profile = {
+  meta: { lastUpdated: '' },
+  basics: { name: '', role: '', summary: '', location: '' },
+  stack: { frontend: [], backend: [], tools: [], ai: [] },
+  experience: [
+    { organization: 'Software house, Parma', role: '', period: '', description: '', highlights: [], tags: [] },
+  ],
+  projects: [{ title: '', description: '', role: '', tags: [], liveUrl: '', repoUrl: '' }],
+  education: [{ institution: '', degree: '', period: '', description: '' }],
+  languages: [{ language: '', level: '' }],
+  contacts: { email: '', website: '', linkedin: '', github: '' },
 };
 
 describe('detectTopic', () => {
@@ -130,8 +143,8 @@ describe('buildDemoAnswer with the filled profile', () => {
   });
 });
 
-describe('buildDemoAnswer with the empty profile.json (no invented facts)', () => {
-  const profile: Profile = emptyProfile;
+describe('buildDemoAnswer with an empty profile (no invented facts)', () => {
+  const profile = emptyProfile;
 
   it('says the stack is not in the profile yet', () => {
     expect(buildDemoAnswer('What is her tech stack?', profile)).toBe("The profile doesn't include her tech stack yet.");
