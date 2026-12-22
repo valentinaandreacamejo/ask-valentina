@@ -295,7 +295,7 @@ The portfolio does exactly this: it holds a copy of the folder, tests included.
 | Suite | Tool | Tests |
 | --- | --- | --- |
 | API | Vitest | 194 |
-| Widget: service, store, components | Vitest, Angular TestBed | 90 |
+| Widget: service, store, components | Vitest, Angular TestBed | 91 |
 | Widget in a real browser, with a fake API | Playwright | 8, on a desktop and a phone profile |
 
 Of the 16 Playwright runs, 2 are skipped on purpose: the keyboard test on the phone and the phone

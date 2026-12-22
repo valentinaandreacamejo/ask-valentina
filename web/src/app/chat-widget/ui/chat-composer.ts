@@ -28,6 +28,8 @@ export class ChatComposer {
     if (!this.text().trim()) return;
     this.ask.emit(this.text());
     this.text.set('');
+    // If Enter came before the view saw the text, the binding finds nothing to change.
+    this.field().nativeElement.value = '';
   }
 
   /** Shift + Enter does not arrive here: `keydown.enter` matches the key without modifiers. */

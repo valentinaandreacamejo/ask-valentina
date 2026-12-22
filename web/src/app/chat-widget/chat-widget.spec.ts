@@ -93,6 +93,17 @@ describe('ChatWidget', () => {
     expect(get('.answer').textContent).toContain('Angular.');
   });
 
+  it('empties the field even when Enter comes before the view has seen the text', async () => {
+    const { api, click, field, press } = await setup();
+    await click('.launcher');
+    field().value = 'Stack?';
+    field().dispatchEvent(new Event('input'));
+    // No waiting here: text and Enter in the same instant.
+    await press('Enter');
+    expect(api.requests).toHaveLength(1);
+    expect(field().value).toBe('');
+  });
+
   it('Enter sends and empties the field; Shift + Enter and composing do not send', async () => {
     const { api, click, field, type, press } = await setup();
     await click('.launcher');
