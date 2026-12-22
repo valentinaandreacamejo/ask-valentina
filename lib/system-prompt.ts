@@ -1,4 +1,4 @@
-import type { Profile } from './profile.js';
+import type { PlainProfile } from './profile.js';
 
 /**
  * System prompt for "Ask Valentina".
@@ -8,7 +8,7 @@ import type { Profile } from './profile.js';
  * given profile (no dates, no random IDs), so it can be prompt-cached: every
  * request after the first one reads it from the cache.
  */
-export function buildSystemPrompt(profile: Profile): string {
+export function buildSystemPrompt(profile: PlainProfile): string {
   return `You are "Ask Valentina", a small assistant on Valentina's portfolio website. Visitors ask you about her professional profile. You speak about Valentina in the third person ("Valentina works with…"): you are her assistant, not Valentina herself.
 
 Everything you know about her is in the profile below. Empty strings and empty lists mean that information is not available.

@@ -1,4 +1,4 @@
-import type { Profile } from '../profile.js';
+import { localizeProfile, type PlainProfile, type Profile, type ProfileLanguage } from '../profile.js';
 
 /**
  * Scripted answers for demo mode: no AI, just keyword matching over the last
@@ -7,7 +7,7 @@ import type { Profile } from '../profile.js';
  * refusal for salary, job search and current-employer questions.
  */
 
-export type DemoLanguage = 'it' | 'en' | 'es';
+export type DemoLanguage = ProfileLanguage;
 export type DemoTopic = 'refusal' | 'stack' | 'experience' | 'projects' | 'education' | 'contacts' | 'fallback';
 
 /** Lowercase, accents removed: "Formación" and "formacion" match the same keyword. */
@@ -184,7 +184,7 @@ const MAX_ITEMS = 3;
 
 const present = (value: string | undefined): value is string => typeof value === 'string' && value.trim() !== '';
 
-function contactList(profile: Profile): string {
+function contactList(profile: PlainProfile): string {
   const { email, website, linkedin, github } = profile.contacts;
   return [
     present(email) ? `email ${email}` : '',
@@ -200,15 +200,15 @@ function withPeriod(text: string, period: string): string {
   return present(period) ? `${text} (${period})` : text;
 }
 
-function stackAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): string | null {
-  const groups = (Object.keys(t.stackGroups) as Array<keyof Profile['stack']>)
+function stackAnswer(profile: PlainProfile, t: (typeof TEXT)[DemoLanguage]): string | null {
+  const groups = (Object.keys(t.stackGroups) as Array<keyof PlainProfile['stack']>)
     .map((group) => ({ label: t.stackGroups[group], items: profile.stack[group].filter(present) }))
     .filter(({ items }) => items.length > 0)
     .map(({ label, items }) => `${label}: ${items.join(', ')}`);
   return groups.length > 0 ? `${t.stackIntro}: ${groups.join('; ')}.` : null;
 }
 
-function experienceAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): string | null {
+function experienceAnswer(profile: PlainProfile, t: (typeof TEXT)[DemoLanguage]): string | null {
   const entries = profile.experience.filter((entry) => present(entry.role) || present(entry.organization));
   const items = entries
     .slice(0, MAX_ITEMS)
@@ -228,7 +228,7 @@ function experienceAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): str
   return `${t.experienceIntro}: ${items.join('; ')}.${cut}${latest ? ` ${latest}` : ''}`;
 }
 
-function projectsAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): string | null {
+function projectsAnswer(profile: PlainProfile, t: (typeof TEXT)[DemoLanguage]): string | null {
   const entries = profile.projects.filter((project) => present(project.title));
   const items = entries
     .slice(0, MAX_ITEMS)
@@ -239,7 +239,7 @@ function projectsAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): strin
 }
 
 /** Always the full list: a partial one would read as her complete education. */
-function educationAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): string | null {
+function educationAnswer(profile: PlainProfile, t: (typeof TEXT)[DemoLanguage]): string | null {
   const items = profile.education
     .filter((entry) => present(entry.degree) || present(entry.institution))
     .map((entry) => {
@@ -254,8 +254,10 @@ function educationAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): stri
   return items.length > 0 ? `${t.educationIntro}: ${items.join('; ')}.` : null;
 }
 
-export function buildDemoAnswer(question: string, profile: Profile): string {
-  const t = TEXT[detectLanguage(question)];
+export function buildDemoAnswer(question: string, source: Profile): string {
+  const language = detectLanguage(question);
+  const profile = localizeProfile(source, language);
+  const t = TEXT[language];
   const topic = detectTopic(question);
   const contacts = contactList(profile);
 

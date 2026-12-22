@@ -4,7 +4,7 @@ import { createChatHandler, type ChatClient } from '../lib/chat-handler.js';
 import { resolveChatMode } from '../lib/chat-mode.js';
 import { API_TIMEOUT_MS, getAllowedOrigins, getRateLimit } from '../lib/config.js';
 import { createDemoClient } from '../lib/demo/demo-client.js';
-import type { Profile } from '../lib/profile.js';
+import { localizeProfile, type Profile } from '../lib/profile.js';
 import { InMemoryRateLimiter } from '../lib/rate-limit.js';
 import { buildSystemPrompt } from '../lib/system-prompt.js';
 
@@ -37,7 +37,8 @@ const handleChat = createChatHandler({
   mode,
   rateLimiter: new InMemoryRateLimiter(getRateLimit()),
   allowedOrigins: getAllowedOrigins(),
-  systemPrompt: buildSystemPrompt(typedProfile),
+  // One language is enough: the model answers in the visitor's, and all three would only add tokens to pay for.
+  systemPrompt: buildSystemPrompt(localizeProfile(typedProfile, 'en')),
   getClient: mode === 'demo' ? () => demoClient : getLiveClient,
 });
 
