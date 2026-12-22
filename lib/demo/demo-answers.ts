@@ -3,7 +3,7 @@ import type { Profile } from '../profile.js';
 /**
  * Scripted answers for demo mode: no AI, just keyword matching over the last
  * question, with every fact taken from profile.json. Same rules as the live
- * bot: nothing invented, short replies, the visitor's language, and a polite
+ * bot: nothing invented, short replies, the visitor's language, and a neutral
  * refusal for salary, job search and current-employer questions.
  */
 
@@ -30,13 +30,19 @@ const TOPIC_PATTERNS: ReadonlyArray<[Exclude<DemoTopic, 'fallback'>, RegExp]> = 
         'stipend', 'ral\\b', 'retribuzion', 'compens', 'guadagn', 'tariff', 'disponibil', 'cerca (un )?lavoro',
         'cercando (un )?lavoro', 'cerchi (un )?lavoro', 'nuovo lavoro', 'cambiare lavoro', 'offert[ae] di lavoro',
         'assum', 'preavviso', 'datore di lavoro', 'azienda attuale', 'per chi lavora', 'dove lavora\\b',
+        // Present tense only: "per quali aziende ha lavorato?" is about experience.
+        '(per|in|con|presso) (quale|che) (azienda|societa|ditta) (lavora|sta lavorando)\\b',
+        '(azienda|societa|ditta) (in cui|per cui|per la quale|dove) (lavora|sta lavorando)\\b',
         // English
         'salar', 'pay\\b', 'paid\\b', 'earn', 'compensation', 'rates?\\b', 'available', 'availability',
         'looking for (a )?(new )?(job|role|position|work)', 'job search', 'open to (work|offers|new)', 'hiring',
         'hire\\b', 'notice period', 'employer', 'who does she work for', 'where does she work', 'current company',
+        'company (does she|is she|she|she is) (currently |now )?work(s|ing)?\\b',
         // Spanish
         'sueldo', 'remuneraci', 'cobra', 'gana\\b', 'disponib', 'busca(ndo)? (un )?(trabajo|empleo)',
         'nuevo (trabajo|empleo)', 'oferta', 'contratar', 'empleador', 'donde trabaja\\b', 'para quien trabaja',
+        '(en|para|con) que (empresa|compania) (trabaja|esta trabajando)\\b',
+        '(empresa|compania) (donde|en la que|para la que) (trabaja|esta trabajando)\\b',
       ]
         .map((keyword) => `\\b${keyword}`)
         .join('|'),
@@ -66,11 +72,16 @@ export function detectTopic(question: string): DemoTopic {
   return TOPIC_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? 'fallback';
 }
 
-/** Common short words per language; the language with most hits wins, English on ties. */
+/**
+ * Common short words per language; the language with most hits wins, English on
+ * ties. Words that exist in both Italian and Spanish (cerca, con, del, ha, una)
+ * are listed in both: they tell the question is not English, without tipping
+ * the balance between the two. When only shared words match, Italian wins.
+ */
 const LANGUAGE_MARKERS: Record<DemoLanguage, RegExp> = {
-  it: /\b(che|chi|cosa|quali?|quanto|come|dove|perche|lei|sono|della|delle|degli|dei|nel|nella|con|per|ha|hai|lavora|lavorato|puoi|parlami|dimmi|ciao|esperienza|progetti|formazione|contatti|stipendio|tecnologie)\b/g,
+  it: /\b(che|chi|cosa|quali?|quanto|come|dove|perche|lei|sono|della|delle|degli|dei|del|una|nel|nella|con|per|ha|hai|sta|cerca|cercando|lavoro|lavora|lavorando|lavorato|azienda|aziende|guadagna|puoi|parlami|dimmi|ciao|esperienza|progetti|formazione|contatti|stipendio|tecnologie)\b/g,
   en: /\b(what|which|who|how|where|why|does|did|do|she|her|the|is|are|has|have|with|about|tell|me|can|you|hi|hello|experience|projects|education|contact|salary|work)\b/g,
-  es: /\b(que|cual|cuales|quien|como|donde|por|ella|sus|tiene|trabaja|del|los|las|una|hola|puedes|dime|cuentame|experiencia|proyectos|formacion|contacto|sueldo|tecnologias)\b/g,
+  es: /\b(que|cual|cuales|quien|como|donde|por|ella|sus|tiene|esta|busca|buscando|trabajo|trabaja|trabajando|trabajado|empresa|empresas|gana|cerca|con|ha|del|los|las|una|hola|puedes|dime|cuentame|experiencia|proyectos|formacion|contacto|sueldo|tecnologias)\b/g,
 };
 
 export function detectLanguage(question: string): DemoLanguage {
@@ -105,9 +116,12 @@ const TEXT = {
     },
     noData: (what: string) => `Il profilo non contiene ancora informazioni ${what}.`,
     contactHint: (contacts: string) => `Puoi chiedere direttamente a Valentina: ${contacts}.`,
-    refusal: 'Non è un argomento di cui posso parlare qui.',
-    refusalHint: (contacts: string) => `Per questo è meglio scrivere direttamente a Valentina: ${contacts}.`,
-    refusalNoContacts: 'Per questo è meglio contattare Valentina direttamente.',
+    cut: {
+      experience: (shown: number, total: number) => `Sono ${shown} delle ${total} esperienze nel profilo.`,
+      projects: (shown: number, total: number) => `Sono ${shown} dei ${total} progetti nel profilo.`,
+    },
+    refusal:
+      'Qui rispondo solo a domande sul profilo professionale di Valentina. Puoi chiedermi del suo stack, della sua esperienza, dei suoi progetti o della sua formazione.',
     fallback:
       'Posso rispondere su stack, esperienza, progetti, formazione e contatti di Valentina. Prova a chiedermi, per esempio: "Con quali tecnologie lavora?"',
   },
@@ -128,9 +142,12 @@ const TEXT = {
     },
     noData: (what: string) => `The profile doesn't include ${what} yet.`,
     contactHint: (contacts: string) => `You can ask Valentina directly: ${contacts}.`,
-    refusal: "That's not something I can talk about here.",
-    refusalHint: (contacts: string) => `For that, it's best to contact Valentina directly: ${contacts}.`,
-    refusalNoContacts: "For that, it's best to contact Valentina directly.",
+    cut: {
+      experience: (shown: number, total: number) => `These are ${shown} of the ${total} positions in the profile.`,
+      projects: (shown: number, total: number) => `These are ${shown} of the ${total} projects in the profile.`,
+    },
+    refusal:
+      "I only answer questions about Valentina's professional profile here. You can ask me about her stack, experience, projects or education.",
     fallback:
       'I can answer questions about Valentina\'s stack, experience, projects, education and contacts. Try asking, for example: "What technologies does she work with?"',
   },
@@ -151,15 +168,18 @@ const TEXT = {
     },
     noData: (what: string) => `El perfil todavía no incluye información sobre ${what}.`,
     contactHint: (contacts: string) => `Puedes preguntarle directamente a Valentina: ${contacts}.`,
-    refusal: 'No es un tema del que pueda hablar aquí.',
-    refusalHint: (contacts: string) => `Para eso, lo mejor es escribir directamente a Valentina: ${contacts}.`,
-    refusalNoContacts: 'Para eso, lo mejor es contactar directamente con Valentina.',
+    cut: {
+      experience: (shown: number, total: number) => `Son ${shown} de las ${total} experiencias del perfil.`,
+      projects: (shown: number, total: number) => `Son ${shown} de los ${total} proyectos del perfil.`,
+    },
+    refusal:
+      'Aquí solo respondo a preguntas sobre el perfil profesional de Valentina. Puedes preguntarme por su stack, su experiencia, sus proyectos o su formación.',
     fallback:
       'Puedo responder sobre el stack, la experiencia, los proyectos, la formación y los contactos de Valentina. Prueba a preguntarme, por ejemplo: "¿Con qué tecnologías trabaja?"',
   },
 } as const;
 
-/** At most this many items per list, to keep replies short. */
+/** At most this many jobs or projects, to keep replies short; the reply says when some are left out. */
 const MAX_ITEMS = 3;
 
 const present = (value: string | undefined): value is string => typeof value === 'string' && value.trim() !== '';
@@ -189,8 +209,8 @@ function stackAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): string |
 }
 
 function experienceAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): string | null {
-  const items = profile.experience
-    .filter((entry) => present(entry.role) || present(entry.organization))
+  const entries = profile.experience.filter((entry) => present(entry.role) || present(entry.organization));
+  const items = entries
     .slice(0, MAX_ITEMS)
     .map((entry) => {
       const label =
@@ -204,21 +224,24 @@ function experienceAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): str
   if (items.length === 0) return null;
 
   const latest = profile.experience.find((entry) => present(entry.description))?.description.trim();
-  return `${t.experienceIntro}: ${items.join('; ')}.${latest ? ` ${latest}` : ''}`;
+  const cut = entries.length > items.length ? ` ${t.cut.experience(items.length, entries.length)}` : '';
+  return `${t.experienceIntro}: ${items.join('; ')}.${cut}${latest ? ` ${latest}` : ''}`;
 }
 
 function projectsAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): string | null {
-  const items = profile.projects
-    .filter((project) => present(project.title))
+  const entries = profile.projects.filter((project) => present(project.title));
+  const items = entries
     .slice(0, MAX_ITEMS)
     .map((project) => (present(project.description) ? `${project.title}: ${project.description.trim()}` : project.title));
-  return items.length > 0 ? `${t.projectsIntro}. ${items.join(' ')}` : null;
+  if (items.length === 0) return null;
+  const cut = entries.length > items.length ? ` ${t.cut.projects(items.length, entries.length)}` : '';
+  return `${t.projectsIntro}. ${items.join(' ')}${cut}`;
 }
 
+/** Always the full list: a partial one would read as her complete education. */
 function educationAnswer(profile: Profile, t: (typeof TEXT)[DemoLanguage]): string | null {
   const items = profile.education
     .filter((entry) => present(entry.degree) || present(entry.institution))
-    .slice(0, MAX_ITEMS)
     .map((entry) => {
       const label =
         present(entry.degree) && present(entry.institution)
@@ -238,7 +261,8 @@ export function buildDemoAnswer(question: string, profile: Profile): string {
 
   switch (topic) {
     case 'refusal':
-      return `${t.refusal} ${contacts ? t.refusalHint(contacts) : t.refusalNoContacts}`;
+      // Out of scope: just point back to the topics the bot covers.
+      return t.refusal;
     case 'fallback':
       return t.fallback;
     case 'contacts':

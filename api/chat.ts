@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import profile from '../data/profile.json' with { type: 'json' };
 import { createChatHandler, type ChatClient } from '../lib/chat-handler.js';
 import { resolveChatMode } from '../lib/chat-mode.js';
-import { API_TIMEOUT_MS, getAllowedOrigins, RATE_LIMIT } from '../lib/config.js';
+import { API_TIMEOUT_MS, getAllowedOrigins, getRateLimit } from '../lib/config.js';
 import { createDemoClient } from '../lib/demo/demo-client.js';
 import type { Profile } from '../lib/profile.js';
 import { InMemoryRateLimiter } from '../lib/rate-limit.js';
@@ -35,7 +35,7 @@ const demoClient = createDemoClient({ profile: typedProfile });
 
 const handleChat = createChatHandler({
   mode,
-  rateLimiter: new InMemoryRateLimiter(RATE_LIMIT),
+  rateLimiter: new InMemoryRateLimiter(getRateLimit()),
   allowedOrigins: getAllowedOrigins(),
   systemPrompt: buildSystemPrompt(typedProfile),
   getClient: mode === 'demo' ? () => demoClient : getLiveClient,

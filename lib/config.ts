@@ -30,13 +30,24 @@ export const INPUT_LIMITS: Readonly<InputLimits> = {
 };
 
 export const RATE_LIMIT = {
-  /** Requests allowed per IP… */
+  /** Requests allowed per IP… (default: see getRateLimit) */
   limit: 10,
   /** …within this sliding window. */
   windowMs: 60 * 60 * 1000,
   /** Upper bound on tracked IPs, so memory stays bounded. */
   maxKeys: 10_000,
 } as const;
+
+/**
+ * Rate limit with the per-IP limit taken from RATE_LIMIT_PER_HOUR, so it can be
+ * raised for local development only. Unset or not a positive whole number: the
+ * default applies, so a typo can never switch the limit off.
+ */
+export function getRateLimit(env: Record<string, string | undefined> = process.env) {
+  const raw = env.RATE_LIMIT_PER_HOUR?.trim() ?? '';
+  const limit = /^\d+$/.test(raw) ? Number(raw) : 0;
+  return { ...RATE_LIMIT, limit: Number.isSafeInteger(limit) && limit > 0 ? limit : RATE_LIMIT.limit };
+}
 
 export const DEFAULT_ALLOWED_ORIGINS = [
   'https://valentinacamejo.com',

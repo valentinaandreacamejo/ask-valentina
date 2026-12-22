@@ -64,7 +64,10 @@ Every response carries an `X-Chat-Mode: demo | live` header (also listed in
 - `lib/demo/demo-answers.ts` matches keywords in the last question (Italian, English and
   Spanish, accents ignored) against five topics: stack, experience, projects, education,
   contacts. Questions about topics outside her professional profile are checked first and get
-  a polite refusal; anything else gets a short list of what it can answer.
+  a short reply that brings the conversation back to it; anything else gets a short list of what
+  it can answer.
+- Education is always listed in full. Experience and projects show at most three items, and the
+  answer says so when some are left out.
 - The reply language is guessed from common words in the question (English when unsure).
 - Every fact comes from `profile.json`; when a section is empty the demo says so, like the
   live bot, and never fills the gap.
@@ -112,7 +115,7 @@ Errors before the stream starts are JSON, `{"error":{"code":"…","message":"…
 | 405 | `method_not_allowed` | Not POST/OPTIONS |
 | 413 | `payload_too_large` | Body over 32 KB |
 | 415 | `unsupported_media_type` | Not `application/json` |
-| 429 | `rate_limited` | Over 10 requests/hour for this IP (see `Retry-After`) |
+| 429 | `rate_limited` | Over the hourly limit for this IP, 10 by default (see `Retry-After`) |
 | 500 | `server_misconfigured`, `internal_error` | Missing/invalid API key, unexpected error |
 | 502 / 504 | `upstream_unavailable` | Claude API overloaded, failing or unreachable |
 | 503 | `upstream_busy` | Claude API rate limit reached |
@@ -178,5 +181,10 @@ curl -N http://localhost:3000/api/chat \
 | `CHAT_MODE` | no | `live` if `ANTHROPIC_API_KEY` is set, `demo` otherwise |
 | `ANTHROPIC_API_KEY` | live mode only | — |
 | `ALLOWED_ORIGINS` | no | `https://valentinacamejo.com,https://www.valentinacamejo.com,http://localhost:4200` |
+| `RATE_LIMIT_PER_HOUR` | no | `10` (also used if the value is not a positive whole number) |
 
-Limits and the model live in `lib/config.ts`.
+To raise the rate limit locally only, add the variable to the project's Development environment:
+`npx vercel env add RATE_LIMIT_PER_HOUR development`, then restart `npm run dev`. Leave it unset
+in Production.
+
+Other limits and the model live in `lib/config.ts`.

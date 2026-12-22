@@ -366,7 +366,7 @@ describe('demo mode, end to end through the handler', () => {
     const { handler } = demoSetup();
     const events = await readSse(await handler(chatRequest({ messages: [{ role: 'user', content: 'Quanto guadagna?' }] })));
     const text = events.filter((event) => event.event === 'delta').map((event) => event.data.text).join('');
-    expect(text).toMatch(/^Non è un argomento di cui posso parlare qui\./);
+    expect(text).toMatch(/^Qui rispondo solo a domande sul profilo professionale di Valentina\./);
     expect(events.at(-1)?.event).toBe('done');
   });
 

@@ -74,6 +74,15 @@ describe('detectTopic', () => {
     ['¿Cuánto gana?', 'refusal'],
     ['¿Está buscando trabajo?', 'refusal'],
     ['¿Para quién trabaja?', 'refusal'],
+    ['Per quale azienda lavora?', 'refusal'],
+    ["Come si chiama l'azienda in cui lavora?", 'refusal'],
+    ['Which company does she work for?', 'refusal'],
+    ['What company is she working for?', 'refusal'],
+    ['¿En qué empresa trabaja?', 'refusal'],
+    // Past jobs are experience, not the current employer
+    ['Per quali aziende ha lavorato?', 'experience'],
+    ['Which companies has she worked for?', 'experience'],
+    ['¿En qué empresas ha trabajado?', 'experience'],
     // Fallback
     ['Ciao!', 'fallback'],
     ["What's the weather like?", 'fallback'],
@@ -101,6 +110,23 @@ describe('detectLanguage', () => {
     ['¿Qué proyectos ha hecho?', 'es'],
     ['Cuéntame su experiencia', 'es'],
     ['stack', 'en'],
+    ['Sta cercando lavoro?', 'it'],
+    ['Quanto guadagna?', 'it'],
+    ['Per quale azienda lavora?', 'it'],
+    ['Which company does she work for?', 'en'],
+    ['Is she looking for work?', 'en'],
+    // No ¿ or ñ: only the words can tell Spanish from Italian
+    ['Esta buscando trabajo?', 'es'],
+    ['Busca trabajo?', 'es'],
+    ['En que empresa trabaja?', 'es'],
+    // "cerca", "con", "ha", "del", "una" exist in both languages
+    ['Cerca lavoro?', 'it'],
+    ['Trabaja cerca de Parma?', 'es'],
+    ['Donde ha trabajado?', 'es'],
+    ['Dove ha lavorato?', 'it'],
+    ['Trabaja con Angular?', 'es'],
+    ['Lavora con Angular?', 'it'],
+    ['Parlami del suo lavoro', 'it'],
   ])('"%s" → %s', (question, language) => {
     expect(detectLanguage(question)).toBe(language);
   });
@@ -132,10 +158,20 @@ describe('buildDemoAnswer with the filled profile', () => {
     );
   });
 
-  it('refuses politely and points to the public contacts', () => {
-    expect(buildDemoAnswer('¿Cuánto gana?', filledProfile)).toBe(
-      'No es un tema del que pueda hablar aquí. Para eso, lo mejor es escribir directamente a Valentina: email hello@example.com, LinkedIn linkedin.com/in/example.',
-    );
+  it.each([
+    ['Sta cercando lavoro?', /^Qui rispondo solo a domande sul profilo professionale/],
+    ['Quanto guadagna?', /^Qui rispondo solo a domande sul profilo professionale/],
+    ['Per quale azienda lavora?', /^Qui rispondo solo a domande sul profilo professionale/],
+    ['Which company does she work for?', /^I only answer questions about Valentina's professional profile/],
+    ['¿Está buscando trabajo?', /^Aquí solo respondo a preguntas sobre el perfil profesional/],
+  ])('"%s" → neutral refusal, without contacts', (question, expected) => {
+    const answer = buildDemoAnswer(question, filledProfile);
+    expect(answer).toMatch(expected);
+    expect(answer).not.toMatch(/@|linkedin|github|http|contatt|contact|scriv|write|escrib/i);
+  });
+
+  it('answers about past companies', () => {
+    expect(buildDemoAnswer('Per quali aziende ha lavorato?', filledProfile)).toMatch(/^Le sue esperienze: Front-end developer/);
   });
 
   it('offers the available topics when nothing matches', () => {
@@ -161,10 +197,34 @@ describe('buildDemoAnswer with an empty profile (no invented facts)', () => {
   ])('"%s" → no data', (question, expected) => {
     expect(buildDemoAnswer(question, profile)).toBe(expected);
   });
+});
 
-  it('refuses without contacts to point to', () => {
-    expect(buildDemoAnswer('Is she looking for a job?', profile)).toBe(
-      "That's not something I can talk about here. For that, it's best to contact Valentina directly.",
-    );
+describe('list length', () => {
+  const [job] = filledProfile.experience;
+  const [project] = filledProfile.projects;
+  const [school] = filledProfile.education;
+  const times = <T>(count: number, make: (n: number) => T): T[] => Array.from({ length: count }, (_, i) => make(i + 1));
+  const withItems = (count: number): Profile => ({
+    ...filledProfile,
+    experience: times(count, (n) => ({ ...job!, role: `Job ${n}` })),
+    projects: times(count, (n) => ({ ...project!, title: `Project ${n}` })),
+    education: times(count, (n) => ({ ...school!, degree: `Degree ${n}` })),
+  });
+
+  it('shows all the education entries', () => {
+    const answer = buildDemoAnswer('Che formazione ha?', withItems(5));
+    for (let n = 1; n <= 5; n++) expect(answer).toContain(`Degree ${n}`);
+  });
+
+  it.each([
+    ['Quali progetti ha fatto?', 'Sono 3 dei 5 progetti nel profilo.'],
+    ['Show me some projects', 'These are 3 of the 5 projects in the profile.'],
+    ['¿Qué proyectos ha hecho?', 'Son 3 de los 5 proyectos del perfil.'],
+    ['Che esperienza ha?', 'Sono 3 delle 5 esperienze nel profilo.'],
+    ['Tell me about her experience', 'These are 3 of the 5 positions in the profile.'],
+    ['¿Cuál es su experiencia?', 'Son 3 de las 5 experiencias del perfil.'],
+  ])('"%s" → says when items are left out', (question, note) => {
+    expect(buildDemoAnswer(question, withItems(5))).toContain(note);
+    expect(buildDemoAnswer(question, withItems(3))).not.toContain(note.slice(0, 6));
   });
 });
