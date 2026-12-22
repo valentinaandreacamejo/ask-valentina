@@ -1,0 +1,9 @@
+/* Only for type checking: Playwright compiles the tests by itself. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["e2e/**/*.ts", "playwright.config.ts"]
+}
