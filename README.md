@@ -1,7 +1,14 @@
 # ask-valentina
 
+[![CI](https://github.com/valentinaandreacamejo/ask-valentina/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/valentinaandreacamejo/ask-valentina/actions/workflows/ci.yml)
+
 A small chatbot that answers questions about Valentina's public professional profile:
 an Angular chat widget and a streaming API.
+
+**Try it on [www.valentinacamejo.com](https://www.valentinacamejo.com)**: the button is at the
+bottom right. It is online in demo mode, so the answers are scripted and no AI is involved.
+
+[![The chat open on the portfolio, answering a question about her experience](docs/chat-widget.png)](https://www.valentinacamejo.com)
 
 The API runs as a single Vercel serverless function that calls the Claude API
 (`claude-haiku-5-5`) and streams the answer back to the browser with Server-Sent Events.
@@ -98,6 +105,9 @@ Every response carries an `X-Chat-Mode: demo | live` header (also listed in
 ## API
 
 `POST /api/chat`, with `Content-Type: application/json` and an allowed `Origin`.
+
+In production: `https://ask-valentina-sigma.vercel.app/api/chat`. It accepts requests from the
+portfolio and from `http://localhost:4200` only, 10 per hour for each IP address.
 
 ```json
 {
@@ -206,7 +216,6 @@ Errors before the stream starts are JSON, `{"error":{"code":"…","message":"…
 - **The rate limit never triggers under `vercel dev`** (CLI 69.6.1): it starts a new process for
   every request, so the counter is always empty. To work on the 429 state in the frontend, mock
   the response.
-
 - **Live mode has not been tried with the real API yet.** Tests simulate it.
 - **A blocked origin looks like a network error.** Its 403 has no CORS headers, so the browser
   hides it from the widget, which retries it.
@@ -279,10 +288,21 @@ Colours and fonts follow the page's CSS variables (`--color-dark`, `--font-headl
 exist. If the page blocks scrolling with `html:has(dialog[open])`, use `dialog:modal` instead:
 on large screens the chat is not modal and the page should keep scrolling.
 
-## Continuous integration
+The portfolio does exactly this: it holds a copy of the folder, tests included.
 
-GitHub Actions runs on every push: type checking, unit tests and builds for both the API and the
-widget, plus the Playwright tests on a desktop and a phone profile.
+## Tests and continuous integration
+
+| Suite | Tool | Tests |
+| --- | --- | --- |
+| API | Vitest | 194 |
+| Widget: service, store, components | Vitest, Angular TestBed | 90 |
+| Widget in a real browser, with a fake API | Playwright | 8, on a desktop and a phone profile |
+
+Of the 16 Playwright runs, 2 are skipped on purpose: the keyboard test on the phone and the phone
+layout test on the desktop.
+
+GitHub Actions runs all of them on every push, with type checking and builds. It does not deploy:
+the API is published by hand with `npx vercel deploy --prod`.
 
 ## How I used Claude Code
 
