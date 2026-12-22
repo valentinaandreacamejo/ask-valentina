@@ -11,7 +11,9 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node"],
+    // Explicit, because `vercel build` compiles from another folder and would not find them (TS2688).
+    "typeRoots": ["./node_modules/@types"]
   },
   "include": ["api", "lib", "tests", "data"]
 }
