@@ -124,6 +124,10 @@ const TEXT = {
       'Qui rispondo solo a domande sul profilo professionale di Valentina. Puoi chiedermi del suo stack, della sua esperienza, dei suoi progetti o della sua formazione.',
     fallback:
       'Posso rispondere su stack, esperienza, progetti, formazione e contatti di Valentina. Prova a chiedermi, per esempio: "Con quali tecnologie lavora?"',
+    fallbackLead: 'In questa demo rispondo a domande su stack, esperienza, progetti, formazione e contatti.',
+    worksAs: (name: string, role: string, organization: string) =>
+      `In breve: ${name} lavora come ${role} presso ${organization}.`,
+    fallbackTry: 'Prova, per esempio: "Con quali tecnologie lavora?" oppure "Che progetti ha realizzato?"',
   },
   en: {
     stackIntro: "Valentina's stack",
@@ -150,6 +154,10 @@ const TEXT = {
       "I only answer questions about Valentina's professional profile here. You can ask me about her stack, experience, projects or education.",
     fallback:
       'I can answer questions about Valentina\'s stack, experience, projects, education and contacts. Try asking, for example: "What technologies does she work with?"',
+    fallbackLead: 'In this demo I answer questions about her stack, experience, projects, education and contacts.',
+    worksAs: (name: string, role: string, organization: string) =>
+      `In short: ${name} works as ${role} at ${organization}.`,
+    fallbackTry: 'Try, for example: "What technologies does she work with?" or "What projects has she built?"',
   },
   es: {
     stackIntro: 'El stack de Valentina',
@@ -176,6 +184,10 @@ const TEXT = {
       'Aquí solo respondo a preguntas sobre el perfil profesional de Valentina. Puedes preguntarme por su stack, su experiencia, sus proyectos o su formación.',
     fallback:
       'Puedo responder sobre el stack, la experiencia, los proyectos, la formación y los contactos de Valentina. Prueba a preguntarme, por ejemplo: "¿Con qué tecnologías trabaja?"',
+    fallbackLead: 'En esta demo respondo a preguntas sobre su stack, experiencia, proyectos, formación y contactos.',
+    worksAs: (name: string, role: string, organization: string) =>
+      `En resumen: ${name} trabaja como ${role} en ${organization}.`,
+    fallbackTry: 'Prueba, por ejemplo: "¿Con qué tecnologías trabaja?" o "¿Qué proyectos ha realizado?"',
   },
 } as const;
 
@@ -238,6 +250,25 @@ function projectsAnswer(profile: PlainProfile, t: (typeof TEXT)[DemoLanguage]): 
   return `${t.projectsIntro}. ${items.join(' ')}${cut}`;
 }
 
+/**
+ * A question the demo can't place: rather than only listing topics, say in two lines who
+ * she is and what she does now (both from the profile), then suggest questions that work.
+ * With no current role in the profile, the plain topic list.
+ */
+function fallbackAnswer(profile: PlainProfile, t: (typeof TEXT)[DemoLanguage]): string {
+  const current = profile.experience.find((entry) => present(entry.role) && present(entry.organization));
+  if (!present(profile.basics.name) || !current) return t.fallback;
+  const firstSentence = present(current.description) ? current.description.trim().split(/(?<=\.)\s+/)[0] : '';
+  return [
+    t.fallbackLead,
+    t.worksAs(profile.basics.name, current.role, current.organization),
+    firstSentence,
+    t.fallbackTry,
+  ]
+    .filter(present)
+    .join(' ');
+}
+
 /** Always the full list: a partial one would read as her complete education. */
 function educationAnswer(profile: PlainProfile, t: (typeof TEXT)[DemoLanguage]): string | null {
   const items = profile.education
@@ -266,7 +297,7 @@ export function buildDemoAnswer(question: string, source: Profile): string {
       // Out of scope: just point back to the topics the bot covers.
       return t.refusal;
     case 'fallback':
-      return t.fallback;
+      return fallbackAnswer(profile, t);
     case 'contacts':
       return contacts ? `${t.contactsIntro}: ${contacts}.` : t.noData(t.missing.contacts);
   }

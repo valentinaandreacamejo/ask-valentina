@@ -60,7 +60,11 @@
   },
   "experience": [
     {
-      "organization": "Software house, Parma",
+      "organization": {
+        "it": "una software house di Parma",
+        "en": "a software house in Parma",
+        "es": "una software house de Parma"
+      },
       "role": {
         "it": "Frontend Developer",
         "en": "Frontend Developer",
@@ -72,16 +76,11 @@
         "es": "2023 — Presente"
       },
       "description": {
-        "it": "Gestionali B2B web e mobile (Angular, Ionic/Capacitor); 3,5 anni di manutenzione evolutiva di un back-office bancario enterprise (Java, JSP, Oracle).",
-        "en": "Web and mobile B2B management software with Angular and Ionic/Capacitor; 3.5 years of ongoing development on an enterprise banking back-office (Java, JSP, Oracle).",
-        "es": "Software de gestión B2B web y móvil (Angular, Ionic/Capacitor); 3,5 años de mantenimiento evolutivo de un back-office bancario enterprise (Java, JSP, Oracle)."
+        "it": "Sviluppa gestionali B2B web e mobile in Angular e Ionic. È la sviluppatrice frontend principale di un gestionale di prenotazioni in Angular 20: prenotazioni, pagamenti, permessi per ruolo, lettore QR. In parallelo cura l'evoluzione di un back-office bancario in Java, JSP e Oracle e contribuisce a backend Spring Boot con test JUnit.",
+        "en": "She builds B2B web and mobile management software in Angular and Ionic. She is the lead frontend developer of a booking management app in Angular 20: bookings, payments, role-based permissions, QR reader. In parallel she evolves a banking back-office in Java, JSP and Oracle and contributes to Spring Boot backends with JUnit tests.",
+        "es": "Desarrolla software de gestión B2B web y móvil en Angular e Ionic. Es la desarrolladora frontend principal de un sistema de gestión de reservas en Angular 20: reservas, pagos, permisos por rol, lector QR. En paralelo se encarga de la evolución de un back-office bancario en Java, JSP y Oracle y contribuye a backends Spring Boot con tests JUnit."
       },
       "highlights": [
-        {
-          "it": "Contributi backend in Spring Boot",
-          "en": "Spring Boot back-end contributions",
-          "es": "Contribuciones backend en Spring Boot"
-        },
         {
           "it": "Sviluppo con Claude Code",
           "en": "Development with Claude Code",
@@ -93,13 +92,19 @@
         "Ionic",
         "Capacitor",
         "Java",
-        "Spring Boot",
+        "JSP",
         "Oracle",
+        "Spring Boot",
+        "JUnit",
         "Claude Code"
       ]
     },
     {
-      "organization": "Software house, Parma",
+      "organization": {
+        "it": "una software house di Parma",
+        "en": "a software house in Parma",
+        "es": "una software house de Parma"
+      },
       "role": {
         "it": "Junior Frontend Developer",
         "en": "Junior Frontend Developer",

@@ -89,8 +89,9 @@ Every response carries an `X-Chat-Mode: demo | live` header (also listed in
 - `lib/demo/demo-answers.ts` matches keywords in the last question (Italian, English and
   Spanish, accents ignored) against five topics: stack, experience, projects, education,
   contacts. Questions about topics outside her professional profile are checked first and get
-  a short reply that brings the conversation back to it; anything else gets a short list of what
-  it can answer.
+  a short reply that brings the conversation back to it. A question it can't place gets what it
+  can answer, who she is and what she does now in two lines (both from the profile), and two
+  example questions that work.
 - Education is always listed in full. Experience and projects show at most three items, and the
   answer says so when some are left out.
 - The reply language is guessed from common words in the question (English when unsure).
@@ -300,7 +301,7 @@ The portfolio does exactly this: it holds a copy of the folder, tests included.
 
 | Suite | Tool | Tests |
 | --- | --- | --- |
-| API | Vitest | 194 |
+| API | Vitest | 197 |
 | Widget: service, store, components | Vitest, Angular TestBed | 91 |
 | Widget in a real browser, with a fake API | Playwright | 8, on a desktop and a phone profile |
 

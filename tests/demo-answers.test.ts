@@ -174,8 +174,13 @@ describe('buildDemoAnswer with the filled profile', () => {
     expect(buildDemoAnswer('Per quali aziende ha lavorato?', filledProfile)).toMatch(/^Le sue esperienze: Front-end developer/);
   });
 
-  it('offers the available topics when nothing matches', () => {
-    expect(buildDemoAnswer('Ciao, chi sei?', filledProfile)).toMatch(/^Posso rispondere su stack, esperienza/);
+  it('when nothing matches, says who she is from the profile, then suggests questions', () => {
+    expect(buildDemoAnswer('Ciao, chi sei?', filledProfile)).toBe(
+      'In questa demo rispondo a domande su stack, esperienza, progetti, formazione e contatti. ' +
+        'In breve: Valentina lavora come Front-end developer presso Software house, Parma. ' +
+        'Builds B2B web and mobile apps in Angular. ' +
+        'Prova, per esempio: "Con quali tecnologie lavora?" oppure "Che progetti ha realizzato?"',
+    );
   });
 });
 
@@ -184,6 +189,10 @@ describe('buildDemoAnswer with an empty profile (no invented facts)', () => {
 
   it('says the stack is not in the profile yet', () => {
     expect(buildDemoAnswer('What is her tech stack?', profile)).toBe("The profile doesn't include her tech stack yet.");
+  });
+
+  it('falls back to the topic list when the profile has no current role to describe', () => {
+    expect(buildDemoAnswer('Ciao, chi sei?', profile)).toMatch(/^Posso rispondere su stack, esperienza/);
   });
 
   it('uses the generic label of the current position, and nothing else', () => {
