@@ -78,6 +78,21 @@
       },
       "highlights": [
         {
+          "it": "App Ionic multi-cliente, un APK per cliente, con modalità offline: dati e allegati sincronizzati al ritorno della rete",
+          "en": "Multi-tenant Ionic apps, one APK per client, with an offline mode: data and attachments synced when the connection returns",
+          "es": "Apps Ionic multi-tenant, un APK por cliente, con modo offline: datos y adjuntos sincronizados al recuperar la conexión"
+        },
+        {
+          "it": "Login SSO con Microsoft Entra ID (MSAL) in un portale Angular 21",
+          "en": "SSO login with Microsoft Entra ID (MSAL) in an Angular 21 portal",
+          "es": "Login SSO con Microsoft Entra ID (MSAL) en un portal Angular 21"
+        },
+        {
+          "it": "Angular dalla versione 7 alla 22",
+          "en": "Angular from version 7 to 22",
+          "es": "Angular de la versión 7 a la 22"
+        },
+        {
           "it": "Sviluppo con Claude Code",
           "en": "Development with Claude Code",
           "es": "Desarrollo con Claude Code"
@@ -85,6 +100,7 @@
       ],
       "tags": [
         "Angular",
+        "TypeScript",
         "Ionic",
         "Capacitor",
         "Java",
