@@ -1,0 +1,4 @@
+# API only: nothing to index. This folder also keeps Vercel from serving the
+# repository files: without it, the project root is published as static files.
+User-agent: *
+Disallow: /
