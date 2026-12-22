@@ -11,7 +11,8 @@
     "start:local": "vercel dev",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:check": "tsc --noEmit false --outDir node_modules/.cache/build-check && node --input-type=module -e \"await import('./node_modules/.cache/build-check/api/chat.js')\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0"
