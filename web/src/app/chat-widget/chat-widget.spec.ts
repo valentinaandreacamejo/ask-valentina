@@ -191,9 +191,9 @@ describe('ChatWidget', () => {
 
   it('follows the language of the page', async () => {
     const { fixture, get } = await setup({ lang: 'it' });
-    expect(get('.launcher').textContent).toContain('Chiedi del lavoro');
+    expect(get('.launcher').textContent).toContain('Chiedi di Valentina');
     fixture.componentRef.setInput('lang', 'es');
     await fixture.whenStable();
-    expect(get('.launcher').textContent).toContain('Pregunta por el trabajo');
+    expect(get('.launcher').textContent).toContain('Pregunta sobre Valentina');
   });
 });

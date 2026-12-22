@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }, info) => {
   id = info.testId;
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
   await page.goto('/');
-  await page.getByRole('button', { name: 'Chiedi del lavoro di Valentina' }).click();
+  await page.getByRole('button', { name: 'Chiedi di Valentina' }).click();
   await expect(panel(page)).toBeVisible();
 });
 
@@ -103,7 +103,7 @@ test('the keyboard is enough', async ({ page, isMobile }) => {
 
   await page.keyboard.press('Escape');
   await expect(panel(page)).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Chiedi del lavoro' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Chiedi di Valentina' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(panel(page).getByRole('article')).toContainText('Risposta 1');
 });
@@ -113,7 +113,7 @@ test('on a phone the page behind is inert, and nothing scrolls sideways', async 
   isMobile,
 }) => {
   test.skip(!isMobile, 'Phone layout');
-  await expect(page.getByRole('button', { name: 'Chiedi del lavoro' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Chiedi di Valentina' })).toHaveCount(0);
   await expect(field(page)).not.toBeFocused();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

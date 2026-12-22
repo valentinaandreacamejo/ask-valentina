@@ -1,7 +1,7 @@
 export type ChatLanguage = 'it' | 'en' | 'es';
 
 const en = {
-  open: "Ask about Valentina's work",
+  open: 'Ask about Valentina',
   title: 'Ask Valentina',
   close: 'Close chat',
   demo: 'Demo',
@@ -39,7 +39,7 @@ export type ChatTranslationKey = keyof typeof en;
 type Dictionary = Record<ChatTranslationKey, string>;
 
 const it: Dictionary = {
-  open: 'Chiedi del lavoro di Valentina',
+  open: 'Chiedi di Valentina',
   title: 'Ask Valentina',
   close: 'Chiudi la chat',
   demo: 'Demo',
@@ -73,7 +73,7 @@ const it: Dictionary = {
 };
 
 const es: Dictionary = {
-  open: 'Pregunta por el trabajo de Valentina',
+  open: 'Pregunta sobre Valentina',
   title: 'Ask Valentina',
   close: 'Cerrar el chat',
   demo: 'Demo',
