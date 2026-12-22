@@ -1,0 +1,60 @@
+<button
+  #launcher
+  type="button"
+  class="launcher"
+  aria-haspopup="dialog"
+  aria-controls="ask-valentina-panel"
+  [attr.aria-expanded]="isOpen()"
+  (click)="toggle()"
+>
+  {{ isOpen() ? t()('close') : t()('open') }}
+</button>
+
+<dialog
+  #dialog
+  id="ask-valentina-panel"
+  class="panel"
+  aria-labelledby="ask-valentina-title"
+  (close)="onClosed()"
+  (keydown.escape)="onEscape($event)"
+>
+  <div class="panel__layout">
+    <header class="header">
+      <h2 id="ask-valentina-title" class="header__title">{{ t()('title') }}</h2>
+      @if (store.mode() === 'demo') {
+        <p class="header__demo">
+          <strong>{{ t()('demo') }}</strong><span>{{ t()('demoHint') }}</span>
+        </p>
+      }
+      <button
+        type="button"
+        class="header__close"
+        [attr.aria-label]="t()('close')"
+        (click)="close()"
+      >
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2.5" />
+        </svg>
+      </button>
+    </header>
+
+    <app-chat-conversation
+      class="panel__conversation"
+      [t]="t()"
+      [exchanges]="store.exchanges()"
+      [errorText]="errorText()"
+      [canRetry]="store.canRetry()"
+      (ask)="askSuggestion($event)"
+      (retry)="retry()"
+    />
+
+    <app-chat-composer
+      [t]="t()"
+      [busy]="store.busy()"
+      (ask)="store.ask($event)"
+      (stop)="store.stop()"
+    />
+
+    <p class="sr-only" role="status">{{ announcement() }}</p>
+  </div>
+</dialog>

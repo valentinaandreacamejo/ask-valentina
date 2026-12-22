@@ -1,0 +1,157 @@
+@use 'ui/tokens' as *;
+
+@include box-sizing;
+
+:host {
+  font: 400 1rem/1.6 #{$body};
+  color: $ink;
+}
+
+.sr-only {
+  @include sr-only;
+}
+
+.launcher {
+  @include button;
+
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 50;
+  max-width: calc(100vw - 2.5rem);
+  min-height: 52px;
+  padding: 0.8em 1.5em;
+  color: $lime;
+  background: $ink;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      box-shadow: 4px 4px 0 $pink;
+    }
+  }
+}
+
+.panel {
+  position: fixed;
+  inset: auto max(1.25rem, env(safe-area-inset-right)) 5.75rem auto;
+  z-index: 50;
+  width: 26rem;
+  height: min(40rem, calc(100dvh - 7.5rem));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  background: $paper;
+  border: 2px solid $ink;
+  border-radius: $radius-lg;
+  box-shadow: 8px 8px 0 $ink;
+
+  // The layout is inside, not on the dialog: `display` here would show it when closed.
+  &__layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  &__conversation {
+    flex: 1;
+    min-height: 0;
+  }
+
+  &[open] {
+    animation: panel-in 0.32s $ease-out;
+  }
+
+  @media #{$small-screen} {
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  @include reduced-motion {
+    &[open] {
+      animation-name: panel-fade;
+    }
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes panel-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 1rem 1rem 1rem 1.5rem;
+  color: $paper;
+  background: $ink;
+
+  &__title {
+    flex: 1;
+    margin: 0;
+    font: 800 1.5rem/1.1 #{$headline};
+    letter-spacing: -0.03em;
+  }
+
+  &__demo {
+    order: 1;
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    margin: 0;
+    font-size: 0.85rem;
+
+    strong {
+      padding: 0.15em 0.7em;
+      font: 700 0.75rem/1.5 #{$mono};
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: $ink;
+      background: $lime;
+      border-radius: $pill;
+    }
+  }
+
+  &__close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: $pill;
+    cursor: pointer;
+    transition: color 0.15s ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: $lime;
+      }
+    }
+
+    &:focus-visible {
+      outline: 3px solid $lime;
+      outline-offset: -3px;
+    }
+  }
+}

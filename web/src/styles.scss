@@ -1,1 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
+// Playground page only: the widget carries its own styles.
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font:
+    400 1rem/1.6 'Plus Jakarta Sans',
+    system-ui,
+    sans-serif;
+  color: #121316;
+  background: #fafafc;
+}

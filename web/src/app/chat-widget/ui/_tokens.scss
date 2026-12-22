@@ -1,0 +1,96 @@
+// The portfolio's design tokens. When the page defines the CSS variables (the portfolio
+// does), the widget follows them; elsewhere it falls back to the same values.
+$paper: var(--color-bg, #fafafc);
+$ink: var(--color-dark, #121316);
+$lime: var(--color-accent-lime, #ccff00);
+$pink: var(--color-accent-pink, #ec4899);
+$violet: var(--color-accent-violet, #7c3aed);
+
+$headline: var(--font-headline, 'Syne', system-ui, sans-serif);
+$body: var(--font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
+$mono: var(--font-mono, 'Space Mono', ui-monospace, monospace);
+
+$radius-md: var(--radius-md, 16px);
+$radius-lg: var(--radius-lg, 28px);
+$pill: var(--radius-pill, 999px);
+
+$ease-out: var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+$ease-spring: var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+
+// Below this width the chat is a full-screen modal. Same value as SMALL_SCREEN in chat-widget.ts.
+$small-screen: '(max-width: 639px)';
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+@mixin focus-ring($color: $violet) {
+  &:focus-visible {
+    outline: 3px solid $color;
+    outline-offset: 3px;
+  }
+}
+
+// The portfolio's button: ink outline, hard shadow, lifts up and left on hover.
+@mixin button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.6em 1.2em;
+  font: 700 0.8rem/1.2 #{$mono};
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $ink;
+  background: $paper;
+  border: 2px solid $ink;
+  border-radius: $pill;
+  cursor: pointer;
+  transition:
+    transform 0.35s $ease-spring,
+    box-shadow 0.35s $ease-out;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 3px 3px 0 $ink;
+    }
+  }
+
+  &:active {
+    transform: none;
+    box-shadow: none;
+  }
+
+  @include focus-ring;
+
+  @include reduced-motion {
+    transition: box-shadow 0.2s ease;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+@mixin sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Each component sets its own box model, without relying on the page's reset.
+@mixin box-sizing {
+  :host,
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}

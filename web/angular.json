@@ -24,7 +24,10 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "styles": ["src/styles.scss"]
+            "styles": ["src/styles.scss"],
+            "define": {
+              "API_URL": "'http://localhost:3000/api/chat'"
+            }
           },
           "configurations": {
             "production": {
@@ -46,6 +49,12 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "e2e": {
+              "optimization": false,
+              "define": {
+                "API_URL": "'http://localhost:3100/api/chat'"
+              }
             }
           },
           "defaultConfiguration": "production"
@@ -58,6 +67,10 @@
             },
             "development": {
               "buildTarget": "web:build:development"
+            },
+            "e2e": {
+              "buildTarget": "web:build:e2e",
+              "port": 4300
             }
           },
           "defaultConfiguration": "development"

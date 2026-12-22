@@ -1,0 +1,27 @@
+<form class="composer" (submit)="submit($event)">
+  <label class="sr-only" for="ask-valentina-question">{{ t()('inputLabel') }}</label>
+  <textarea
+    #field
+    id="ask-valentina-question"
+    class="composer__field"
+    rows="1"
+    enterkeyhint="send"
+    autocomplete="off"
+    aria-describedby="ask-valentina-hint"
+    [attr.maxlength]="maxLength"
+    [placeholder]="t()('placeholder')"
+    [value]="text()"
+    (input)="text.set(field.value)"
+    (keydown.enter)="onEnter($event)"
+  ></textarea>
+  <div class="composer__actions">
+    @if (busy()) {
+      <button type="button" class="composer__stop" (click)="onStop()">{{ t()('stop') }}</button>
+    }
+    <!-- aria-disabled and not disabled: the button keeps the focus after sending. -->
+    <button type="submit" class="composer__send" [attr.aria-disabled]="!text().trim()">
+      {{ t()('send') }}
+    </button>
+  </div>
+  <p id="ask-valentina-hint" class="sr-only">{{ t()('inputHint') }}</p>
+</form>

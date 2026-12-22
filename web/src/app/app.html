@@ -1,4 +1,21 @@
 <main>
   <h1>Ask Valentina</h1>
-  <p>Playground for the chat widget.</p>
+  <p>Playground for the chat widget. The real page is the portfolio.</p>
+  <fieldset>
+    <legend>Language</legend>
+    @for (language of languages; track language.code) {
+      <label [lang]="language.code">
+        <input
+          type="radio"
+          name="lang"
+          [value]="language.code"
+          [checked]="lang() === language.code"
+          (change)="lang.set(language.code)"
+        />
+        {{ language.name }}
+      </label>
+    }
+  </fieldset>
 </main>
+
+<app-chat-widget [lang]="lang()" />

@@ -1,0 +1,65 @@
+@for (item of items(); track item.id) {
+  <article class="exchange">
+    <h3 class="question">
+      <span class="sr-only">{{ t()('you') }} </span><span class="question__text">{{
+        item.question
+      }}</span>
+    </h3>
+
+    @if (item.status === 'waiting') {
+      <p class="waiting" aria-hidden="true"><span></span><span></span><span></span></p>
+    } @else {
+      @if (item.answer) {
+        <p class="answer" [class.answer--streaming]="item.status === 'streaming'">
+          <span class="sr-only">{{ t()('bot') }} </span>
+          @for (part of item.parts; track $index) {
+            @if (part.href; as href) {
+              @if (href.startsWith('https:')) {
+                <a [href]="href" target="_blank" rel="noopener noreferrer"
+                  >{{ part.text }}<span class="sr-only"> {{ t()('newTab') }}</span></a
+                >
+              } @else {
+                <a [href]="href">{{ part.text }}</a>
+              }
+            } @else {
+              <ng-container>{{ part.text }}</ng-container>
+            }
+          }
+        </p>
+      }
+      @if (item.status === 'stopped') {
+        <p class="note">{{ t()('stopped') }}</p>
+      }
+      @if (item.status === 'failed' && item.answer) {
+        <p class="note">{{ t()('incomplete') }}</p>
+      }
+    }
+  </article>
+} @empty {
+  <div class="welcome">
+    <p class="welcome__intro">{{ t()('intro') }}</p>
+    <ul class="suggestions" [attr.aria-label]="t()('suggestionsLabel')">
+      @for (suggestion of suggestions(); track $index) {
+        <li>
+          <button type="button" class="suggestion" (click)="ask.emit(suggestion)">
+            {{ suggestion }}
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+}
+
+<!-- Always in the page: screen readers only announce changes to an existing live region. -->
+<div class="error-region" role="alert">
+  @if (errorText(); as text) {
+    <div class="error">
+      <p>{{ text }}</p>
+      @if (canRetry()) {
+        <button type="button" class="error__retry" (click)="retry.emit()">
+          {{ t()('retry') }}
+        </button>
+      }
+    </div>
+  }
+</div>
