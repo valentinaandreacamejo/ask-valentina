@@ -15,7 +15,8 @@ The API runs as a single Vercel serverless function that calls the Claude API
 A free **demo mode** serves scripted answers built from the same profile, with no API calls.
 
 The bot only knows what is in [`data/profile.json`](data/profile.json). It says so when it
-doesn't know, and it never discusses topics outside her professional profile.
+doesn't know, and it never discusses topics outside her professional profile, nor her job
+search, availability or salary.
 
 ## How it works
 
@@ -87,11 +88,12 @@ Every response carries an `X-Chat-Mode: demo | live` header (also listed in
   `message_delta`, `message_stop`). The handler runs exactly the same code in both modes:
   validation, rate limit, SSE relay, logging and cancellation are all exercised by the demo.
 - `lib/demo/demo-answers.ts` matches keywords in the last question (Italian, English and
-  Spanish, accents ignored) against five topics: stack, experience, projects, education,
-  contacts. Questions about topics outside her professional profile are checked first and get
-  a short reply that brings the conversation back to it. A question it can't place gets what it
-  can answer, who she is and what she does now in two lines (both from the profile), and two
-  example questions that work.
+  Spanish, accents ignored) against six topics: current employer, stack, experience, projects,
+  education, contacts. Questions about job search, availability or salary are checked first and
+  get a short, neutral reply that brings the conversation back to her profile, without contacts.
+  Asked which company she works for, it gives her current role and company from the profile.
+  A question it can't place gets what it can answer, who she is and what she does now in two
+  lines (both from the profile), and two example questions that work.
 - Education is always listed in full. Experience and projects show at most three items, and the
   answer says so when some are left out.
 - The reply language is guessed from common words in the question (English when unsure).
@@ -301,7 +303,7 @@ The portfolio does exactly this: it holds a copy of the folder, tests included.
 
 | Suite | Tool | Tests |
 | --- | --- | --- |
-| API | Vitest | 197 |
+| API | Vitest | 207 |
 | Widget: service, store, components | Vitest, Angular TestBed | 91 |
 | Widget in a real browser, with a fake API | Playwright | 8, on a desktop and a phone profile |
 

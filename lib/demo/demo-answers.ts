@@ -4,11 +4,12 @@ import { localizeProfile, type PlainProfile, type Profile, type ProfileLanguage 
  * Scripted answers for demo mode: no AI, just keyword matching over the last
  * question, with every fact taken from profile.json. Same rules as the live
  * bot: nothing invented, short replies, the visitor's language, and a neutral
- * refusal for salary, job search and current-employer questions.
+ * refusal for salary, availability and job-search questions. Asked where she
+ * works, it gives her current role and company.
  */
 
 export type DemoLanguage = ProfileLanguage;
-export type DemoTopic = 'refusal' | 'stack' | 'experience' | 'projects' | 'education' | 'contacts' | 'fallback';
+export type DemoTopic = 'refusal' | 'employer' | 'stack' | 'experience' | 'projects' | 'education' | 'contacts' | 'fallback';
 
 /** Lowercase, accents removed: "Formación" and "formacion" match the same keyword. */
 export function normalize(text: string): string {
@@ -20,6 +21,7 @@ export function normalize(text: string): string {
  * a word ("tecnolog" matches "tecnologie", "technology", "tecnologías").
  * Order matters: the refusal is checked first, so "what stack does she use
  * and how much does she earn?" is refused, not half-answered.
+ * The current employer comes before experience, which also matches "azienda".
  */
 const TOPIC_PATTERNS: ReadonlyArray<[Exclude<DemoTopic, 'fallback'>, RegExp]> = [
   [
@@ -29,18 +31,33 @@ const TOPIC_PATTERNS: ReadonlyArray<[Exclude<DemoTopic, 'fallback'>, RegExp]> = 
         // Italian
         'stipend', 'ral\\b', 'retribuzion', 'compens', 'guadagn', 'tariff', 'disponibil', 'cerca (un )?lavoro',
         'cercando (un )?lavoro', 'cerchi (un )?lavoro', 'nuovo lavoro', 'cambiare lavoro', 'offert[ae] di lavoro',
-        'assum', 'preavviso', 'datore di lavoro', 'azienda attuale', 'per chi lavora', 'dove lavora\\b',
-        // Present tense only: "per quali aziende ha lavorato?" is about experience.
-        '(per|in|con|presso) (quale|che) (azienda|societa|ditta) (lavora|sta lavorando)\\b',
-        '(azienda|societa|ditta) (in cui|per cui|per la quale|dove) (lavora|sta lavorando)\\b',
+        'assum', 'preavviso',
         // English
         'salar', 'pay\\b', 'paid\\b', 'earn', 'compensation', 'rates?\\b', 'available', 'availability',
         'looking for (a )?(new )?(job|role|position|work)', 'job search', 'open to (work|offers|new)', 'hiring',
-        'hire\\b', 'notice period', 'employer', 'who does she work for', 'where does she work', 'current company',
-        'company (does she|is she|she|she is) (currently |now )?work(s|ing)?\\b',
+        'hire\\b', 'notice period',
         // Spanish
         'sueldo', 'remuneraci', 'cobra', 'gana\\b', 'disponib', 'busca(ndo)? (un )?(trabajo|empleo)',
-        'nuevo (trabajo|empleo)', 'oferta', 'contratar', 'empleador', 'donde trabaja\\b', 'para quien trabaja',
+        'nuevo (trabajo|empleo)', 'oferta', 'contratar',
+      ]
+        .map((keyword) => `\\b${keyword}`)
+        .join('|'),
+    ),
+  ],
+  [
+    // The current employer, in the present tense only: "per quali aziende ha lavorato?" is experience.
+    'employer',
+    new RegExp(
+      [
+        // Italian
+        'datore di lavoro', 'azienda attuale', 'per chi lavora', 'dove lavora\\b',
+        '(per|in|con|presso) (quale|che) (azienda|societa|ditta) (lavora|sta lavorando)\\b',
+        '(azienda|societa|ditta) (in cui|per cui|per la quale|dove) (lavora|sta lavorando)\\b',
+        // English
+        'employer', 'who does she work for', 'where does she work', 'current company',
+        'company (does she|is she|she|she is) (currently |now )?work(s|ing)?\\b',
+        // Spanish
+        'empleador', 'donde trabaja\\b', 'para quien trabaja',
         '(en|para|con) que (empresa|compania) (trabaja|esta trabajando)\\b',
         '(empresa|compania) (donde|en la que|para la que) (trabaja|esta trabajando)\\b',
       ]
@@ -108,6 +125,7 @@ const TEXT = {
     contactsIntro: 'Puoi contattare Valentina qui',
     // Italian needs the articulated preposition ("sulla", "sui"…), so it is part of each phrase.
     missing: {
+      employer: 'sul suo lavoro attuale',
       stack: 'sul suo stack tecnologico',
       experience: 'sulle sue esperienze',
       projects: 'sui suoi progetti',
@@ -127,6 +145,7 @@ const TEXT = {
     fallbackLead: 'In questa demo rispondo a domande su stack, esperienza, progetti, formazione e contatti.',
     worksAs: (name: string, role: string, organization: string) =>
       `In breve: ${name} lavora come ${role} presso ${organization}.`,
+    currentJob: (name: string, job: string) => `${name} lavora come ${job}.`,
     fallbackTry: 'Prova, per esempio: "Con quali tecnologie lavora?" oppure "Che progetti ha realizzato?"',
   },
   en: {
@@ -138,6 +157,7 @@ const TEXT = {
     educationIntro: 'Her education',
     contactsIntro: 'You can reach Valentina here',
     missing: {
+      employer: 'her current job',
       stack: 'her tech stack',
       experience: 'her experience',
       projects: 'her projects',
@@ -157,6 +177,7 @@ const TEXT = {
     fallbackLead: 'In this demo I answer questions about her stack, experience, projects, education and contacts.',
     worksAs: (name: string, role: string, organization: string) =>
       `In short: ${name} works as ${role} at ${organization}.`,
+    currentJob: (name: string, job: string) => `${name} works as ${job}.`,
     fallbackTry: 'Try, for example: "What technologies does she work with?" or "What projects has she built?"',
   },
   es: {
@@ -168,6 +189,7 @@ const TEXT = {
     educationIntro: 'Su formación',
     contactsIntro: 'Puedes contactar con Valentina aquí',
     missing: {
+      employer: 'su trabajo actual',
       stack: 'su stack tecnológico',
       experience: 'su experiencia',
       projects: 'sus proyectos',
@@ -187,6 +209,7 @@ const TEXT = {
     fallbackLead: 'En esta demo respondo a preguntas sobre su stack, experiencia, proyectos, formación y contactos.',
     worksAs: (name: string, role: string, organization: string) =>
       `En resumen: ${name} trabaja como ${role} en ${organization}.`,
+    currentJob: (name: string, job: string) => `${name} trabaja como ${job}.`,
     fallbackTry: 'Prueba, por ejemplo: "¿Con qué tecnologías trabaja?" o "¿Qué proyectos ha realizado?"',
   },
 } as const;
@@ -269,6 +292,14 @@ function fallbackAnswer(profile: PlainProfile, t: (typeof TEXT)[DemoLanguage]): 
     .join(' ');
 }
 
+/** Where she works now: the first position with a role and a company, as the profile words them. */
+function employerAnswer(profile: PlainProfile, t: (typeof TEXT)[DemoLanguage]): string | null {
+  const current = profile.experience.find((entry) => present(entry.role) && present(entry.organization));
+  if (!current) return null;
+  const job = withPeriod(`${current.role} ${t.at} ${current.organization}`, current.period);
+  return t.currentJob(present(profile.basics.name) ? profile.basics.name : 'Valentina', job);
+}
+
 /** Always the full list: a partial one would read as her complete education. */
 function educationAnswer(profile: PlainProfile, t: (typeof TEXT)[DemoLanguage]): string | null {
   const items = profile.education
@@ -302,7 +333,13 @@ export function buildDemoAnswer(question: string, source: Profile): string {
       return contacts ? `${t.contactsIntro}: ${contacts}.` : t.noData(t.missing.contacts);
   }
 
-  const builders = { stack: stackAnswer, experience: experienceAnswer, projects: projectsAnswer, education: educationAnswer };
+  const builders = {
+    employer: employerAnswer,
+    stack: stackAnswer,
+    experience: experienceAnswer,
+    projects: projectsAnswer,
+    education: educationAnswer,
+  };
   const answer = builders[topic](profile, t);
   if (answer) return answer;
 

@@ -69,16 +69,20 @@ describe('detectTopic', () => {
     ['È disponibile per un nuovo lavoro?', 'refusal'],
     ['Is she looking for a job?', 'refusal'],
     ["What's her salary?", 'refusal'],
-    ['Who is her current employer?', 'refusal'],
-    ['Where does she work now?', 'refusal'],
     ['¿Cuánto gana?', 'refusal'],
     ['¿Está buscando trabajo?', 'refusal'],
-    ['¿Para quién trabaja?', 'refusal'],
-    ['Per quale azienda lavora?', 'refusal'],
-    ["Come si chiama l'azienda in cui lavora?", 'refusal'],
-    ['Which company does she work for?', 'refusal'],
-    ['What company is she working for?', 'refusal'],
-    ['¿En qué empresa trabaja?', 'refusal'],
+    ['Is she available to start?', 'refusal'],
+    ['¿Está disponible?', 'refusal'],
+    // Current employer: answered with role and company
+    ['Who is her current employer?', 'employer'],
+    ['Where does she work now?', 'employer'],
+    ['¿Para quién trabaja?', 'employer'],
+    ['Per quale azienda lavora?', 'employer'],
+    ["Come si chiama l'azienda in cui lavora?", 'employer'],
+    ['Dove lavora?', 'employer'],
+    ['Which company does she work for?', 'employer'],
+    ['What company is she working for?', 'employer'],
+    ['¿En qué empresa trabaja?', 'employer'],
     // Past jobs are experience, not the current employer
     ['Per quali aziende ha lavorato?', 'experience'],
     ['Which companies has she worked for?', 'experience'],
@@ -93,6 +97,8 @@ describe('detectTopic', () => {
   it('checks the refusal before any other topic', () => {
     expect(detectTopic('Che stack usa e quanto guadagna?')).toBe('refusal');
     expect(detectTopic('What projects has she built, and is she open to work?')).toBe('refusal');
+    expect(detectTopic('Per quale azienda lavora e quanto guadagna?')).toBe('refusal');
+    expect(detectTopic('Which company does she work for, and is she looking for a new job?')).toBe('refusal');
   });
 
   it('ignores accents and capitals', () => {
@@ -139,7 +145,7 @@ describe('buildDemoAnswer with the filled profile', () => {
     );
   });
 
-  it('describes the current job with the generic label only', () => {
+  it('lists her positions with the latest description', () => {
     const answer = buildDemoAnswer('Tell me about her experience', filledProfile);
     expect(answer).toBe(
       'Her experience: Front-end developer at Software house, Parma (2023 — today). Builds B2B web and mobile apps in Angular.',
@@ -161,13 +167,21 @@ describe('buildDemoAnswer with the filled profile', () => {
   it.each([
     ['Sta cercando lavoro?', /^Qui rispondo solo a domande sul profilo professionale/],
     ['Quanto guadagna?', /^Qui rispondo solo a domande sul profilo professionale/],
-    ['Per quale azienda lavora?', /^Qui rispondo solo a domande sul profilo professionale/],
-    ['Which company does she work for?', /^I only answer questions about Valentina's professional profile/],
+    ['È disponibile per un nuovo lavoro?', /^Qui rispondo solo a domande sul profilo professionale/],
+    ["What's her salary?", /^I only answer questions about Valentina's professional profile/],
     ['¿Está buscando trabajo?', /^Aquí solo respondo a preguntas sobre el perfil profesional/],
   ])('"%s" → neutral refusal, without contacts', (question, expected) => {
     const answer = buildDemoAnswer(question, filledProfile);
     expect(answer).toMatch(expected);
     expect(answer).not.toMatch(/@|linkedin|github|http|contatt|contact|scriv|write|escrib/i);
+  });
+
+  it.each([
+    ['Per quale azienda lavora?', 'Valentina lavora come Front-end developer presso Software house, Parma (2023 — today).'],
+    ['Which company does she work for?', 'Valentina works as Front-end developer at Software house, Parma (2023 — today).'],
+    ['¿En qué empresa trabaja?', 'Valentina trabaja como Front-end developer en Software house, Parma (2023 — today).'],
+  ])('"%s" → role and company of the current position', (question, expected) => {
+    expect(buildDemoAnswer(question, filledProfile)).toBe(expected);
   });
 
   it('answers about past companies', () => {
@@ -195,7 +209,13 @@ describe('buildDemoAnswer with an empty profile (no invented facts)', () => {
     expect(buildDemoAnswer('Ciao, chi sei?', profile)).toMatch(/^Posso rispondere su stack, esperienza/);
   });
 
-  it('uses the generic label of the current position, and nothing else', () => {
+  it('without a role, does not name an employer it cannot place', () => {
+    expect(buildDemoAnswer('Per quale azienda lavora?', profile)).toBe(
+      'Il profilo non contiene ancora informazioni sul suo lavoro attuale.',
+    );
+  });
+
+  it('uses the label of the current position, and nothing else', () => {
     expect(buildDemoAnswer('Che esperienza ha?', profile)).toBe('Le sue esperienze: Software house, Parma.');
   });
 

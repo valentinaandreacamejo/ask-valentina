@@ -48,11 +48,13 @@ describe('demo answers from the real profile, in one language', () => {
   const ENGLISH = /\b(the|with|and|of|years|first|completed|Present|basic)\b/;
 
   it.each([
-    ['Che esperienza ha?', /presso una software house di Parma \(2023 — Oggi\).*Sviluppa gestionali B2B.*Angular 20/],
+    ['Che esperienza ha?', /presso KEDOS srl, Parma \(2023 — Oggi\).*Sviluppa gestionali B2B.*Angular 20.*circa il 70% del suo lavoro/],
     ['Quali progetti ha fatto?', /Concept personale con un brand inventato/],
     ['Che formazione ha?', /primo anno completato/],
     ['Con quali tecnologie lavora?', /Docker \(uso base\)/],
-    ['¿Cuál es su experiencia?', /Desarrolladora Frontend en una software house de Parma \(2023 — Presente\).*software de gestión B2B/],
+    ['¿Cuál es su experiencia?', /Desarrolladora Frontend en KEDOS srl, Parma \(2023 — Presente\).*software de gestión B2B.*70% de su trabajo/],
+    ['Per quale azienda lavora?', /^Valentina Andrea Camejo lavora come Frontend Developer presso KEDOS srl, Parma \(2023 — Oggi\)\.$/],
+    ['¿En qué empresa trabaja?', /^Valentina Andrea Camejo trabaja como Desarrolladora Frontend en KEDOS srl, Parma \(2023 — Presente\)\.$/],
     ['¿Qué proyectos ha hecho?', /Concepto personal con una marca inventada/],
     ['¿Cuál es su formación?', /primer año completado.*Bolonia/],
     ['¿Con qué tecnologías trabaja?', /Docker \(nivel básico\)/],
@@ -63,8 +65,8 @@ describe('demo answers from the real profile, in one language', () => {
   });
 
   it.each([
-    ['Ciao!', /^In questa demo.*lavora come Frontend Developer presso una software house di Parma\. Sviluppa gestionali B2B/],
-    ['¡Hola!', /^En esta demo.*trabaja como Desarrolladora Frontend en una software house de Parma\. Desarrolla software de gestión/],
+    ['Ciao!', /^In questa demo.*lavora come Frontend Developer presso KEDOS srl, Parma\. Sviluppa gestionali B2B/],
+    ['¡Hola!', /^En esta demo.*trabaja como Desarrolladora Frontend en KEDOS srl, Parma\. Desarrolla software de gestión/],
   ])('a question it cannot place still gets a useful answer: "%s"', (question, expected) => {
     const answer = buildDemoAnswer(question, profile);
     expect(answer).toMatch(expected);
@@ -72,6 +74,9 @@ describe('demo answers from the real profile, in one language', () => {
   });
 
   it('answers in English too', () => {
-    expect(buildDemoAnswer('Tell me about her experience', profile)).toMatch(/at a software house in Parma \(2023 — Present\).*B2B web and mobile management software/);
+    expect(buildDemoAnswer('Tell me about her experience', profile)).toMatch(/at KEDOS srl, Parma \(2023 — Present\).*B2B web and mobile management software.*about 70% of her work/);
+    expect(buildDemoAnswer('Which company does she work for?', profile)).toBe(
+      'Valentina Andrea Camejo works as Frontend Developer at KEDOS srl, Parma (2023 — Present).',
+    );
   });
 });
